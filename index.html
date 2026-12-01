@@ -1085,7 +1085,22 @@ function yomi(t){
     .replace(/数え/g,'かぞえ').replace(/入る/g,'はいる').replace(/今/g,'いま').replace(/昼/g,'ひる').replace(/夜/g,'よる')
     .replace(/1つ/g,'ひとつ').replace(/見て/g,'みて').replace(/(\d+)と(\d+)の/g,'$1と $2の')
     .replace(/時間/g,'じかん').replace(/2本/g,'にほん').replace(/数は/g,'かずは').replace(/数/g,'かず')
-    .replace(/1はこめ/g,'ひとはこめ').replace(/2はこめ/g,'ふたはこめ');
+    .replace(/1はこめ/g,'ひとはこめ').replace(/2はこめ/g,'ふたはこめ')
+    .replace(/(\d+)\s*こ(?!たえ)/g,(_,n)=>ymNum(n,'こ'))
+    .replace(/\d+/g,n=>ymNum(n,''));
+}
+const YM_N=['れい','いち','に','さん','よん','ご','ろく','なな','はち','きゅう'];
+function ymNum(n,cnt){
+  n=+n;if(n>999)return String(n);
+  const Y=['','いっ','にこ','さん','よん','ご','ろっ','なな','はっ','きゅう'];
+  if(cnt==='こ'){
+    if(n===0)return 'れいこ';
+    if(n<10)return ({1:'いっこ',2:'にこ',3:'さんこ',4:'よんこ',5:'ごこ',6:'ろっこ',7:'ななこ',8:'はっこ',9:'きゅうこ'})[n];
+    if(n%10===0&&n<100)return (n===10?'じゅっこ':YM_N[n/10]+'じゅっこ');
+  }
+  if(n<10)return YM_N[n];
+  if(n<100){const t=Math.floor(n/10),u=n%10;return (t===1?'':YM_N[t])+'じゅう'+(u?YM_N[u]+(cnt?cnt:''):cnt);}
+  return String(n);
 }
 function say(txt){
   if(!S.settings.sound||!S.settings.voice)return;
