@@ -654,6 +654,8 @@ div.t3-full{font-size:30px;margin-bottom:4px}
 @media (max-width:820px){.steps.s5{grid-template-columns:1fr}}
 
 /* ---- おかしの こうぼう ---- */
+.stars{color:var(--gold);font-size:12px;letter-spacing:0;white-space:nowrap;font-weight:900}.stars s{text-decoration:none;color:#E6D9C5}
+.kb-sw .stars{font-size:11px}
 body.kobo{--bg:#FFF4E2;--edge:#F0DCC2;background-image:linear-gradient(45deg,rgba(226,181,74,.08) 25%,transparent 25%,transparent 75%,rgba(226,181,74,.08) 75%),linear-gradient(45deg,rgba(226,181,74,.08) 25%,transparent 25%,transparent 75%,rgba(226,181,74,.08) 75%);background-size:56px 56px;background-position:0 0,28px 28px}
 .kobo-ov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(255,244,226,.97);transition:opacity .8s ease;overflow:auto}
 .kobo-ov[hidden]{display:none}
@@ -3004,22 +3006,26 @@ const ITEM_BY=Object.fromEntries(ING.concat(TOOLS).map(x=>[x.id,x]));
 const isTool=id=>TOOLS.some(t=>t.id===id);
 // レシピ：ざいりょう（へる）＋どうぐ（のこる）
 const RECIPES={
-  macaron:{ing:{egg:2,sugar:1},tools:['whisk','oven']},
-  cookie:{ing:{flour:2,butter:1},tools:['bowl','oven']},
-  donut:{ing:{flour:2,egg:1},tools:['bowl','oven']},
-  cupcake:{ing:{flour:1,egg:1,milk:1},tools:['bowl','oven']},
-  jelly:{ing:{gel:1,sugar:1,fruit:1},tools:['mold','fridge']},
-  shortcake:{ing:{flour:1,egg:1,cream:1,berry:1},tools:['whisk','oven']},
-  roll:{ing:{egg:2,flour:1,cream:1},tools:['spatula','oven']},
-  icecream:{ing:{milk:1,cream:1,sugar:1},tools:['bowl','fridge']},
-  candy:{ing:{sugar:2,spray:1},tools:['mold']},
-  heart:{ing:{choco:2,milk:1},tools:['mold','fridge']},
-  tart:{ing:{flour:1,butter:1,fruit:2},tools:['pin','oven']},
-  lollipop:{ing:{sugar:2,nuts:1},tools:['mold']},
-  goldmac:{ing:{egg:2,sugar:2,spray:1},tools:['whisk','oven']},
-  rainbow:{ing:{flour:2,egg:1,spray:2},tools:['bowl','pipe','oven']},
-  crown:{ing:{flour:2,egg:1,cream:1,berry:2,spray:1},tools:['whisk','pipe','oven']}
+  // ざいりょう（へる）＋どうぐ（のこる）。ぜんぶの かず＝むずかしさ（★は recipeStars）
+  candy:{ing:{sugar:2,spray:1},tools:['mold']},                                   // 4  まぜて かためるだけ
+  lollipop:{ing:{sugar:2,fruit:1,spray:1},tools:['mold']},                         // 5
+  jelly:{ing:{gel:1,sugar:1,fruit:1},tools:['mold','fridge']},                     // 5  ひやして かためる
+  heart:{ing:{choco:2,cream:1},tools:['mold','fridge']},                           // 5  とかして ひやす
+  icecream:{ing:{milk:1,cream:1,sugar:1,egg:1},tools:['bowl','fridge']},           // 6
+  cookie:{ing:{flour:2,butter:1,sugar:1},tools:['bowl','oven']},                   // 6  こねて やく
+  donut:{ing:{flour:2,egg:1,sugar:1,milk:1},tools:['bowl','oven']},                // 7
+  cupcake:{ing:{flour:1,egg:1,milk:1,sugar:1,butter:1},tools:['bowl','oven']},     // 7
+  macaron:{ing:{egg:2,sugar:2,nuts:2},tools:['whisk','bowl','pipe','oven']},       // 10 とても むずかしい おかし
+  roll:{ing:{egg:2,flour:2,sugar:1,cream:2},tools:['whisk','spatula','oven']},     // 10 まく
+  shortcake:{ing:{flour:2,egg:2,sugar:1,cream:2,berry:2},tools:['whisk','pipe','oven']}, // 12 スポンジ＋クリーム＋いちご
+  tart:{ing:{flour:2,butter:2,sugar:1,egg:1,fruit:3},tools:['pin','mold','oven']}, // 12 生地＋クリーム＋フルーツ
+  goldmac:{ing:{egg:2,sugar:2,nuts:2,spray:2},tools:['whisk','bowl','pipe','oven']}, // 12 マカロン＋きらきら
+  rainbow:{ing:{flour:3,egg:1,sugar:2,milk:1,spray:2},tools:['bowl','pipe','oven']}, // 12
+  crown:{ing:{flour:2,egg:3,sugar:2,cream:2,berry:2,fruit:1,spray:2},tools:['whisk','pipe','mold','oven']} // 18 さいごの おかし
 };
+const recipeTotal=id=>{const r=RECIPES[id];return Object.values(r.ing).reduce((a,b)=>a+b,0)+r.tools.length;};
+const recipeStars=id=>{const t=recipeTotal(id);return t<=6?1:t<=7?2:t<=10?3:t<=12?4:5;};
+const starsHTML=id=>`<span class="stars" aria-label="むずかしさ ${recipeStars(id)}">${'★'.repeat(recipeStars(id))}<s>${'★'.repeat(5-recipeStars(id))}</s></span>`;
 const PRESENT=['egg','flour','sugar','bowl','whisk','oven'];
 const TT_TIERS=[{n:'ブロンズ',kana:'ぶろんず',sec:5,c:'#C98A4B'},{n:'シルバー',kana:'しるばー',sec:3.5,c:'#9AA7B5'},{n:'ゴールド',kana:'ごーるど',sec:2.5,c:'#E2B54A'}];
 function freshKobo(){return {opened:false,targets:[],made:{},inv:{},tools:[],seen:{},tt:{}};}
@@ -3122,7 +3128,7 @@ function koboIntro(){
     $('#kbN').onclick=()=>{koboFade(()=>{S.kobo=K;document.body.classList.add('kobo');step2();});};
   };
   const step2=()=>{
-    const cell=sw=>`<button class="kb-sw${picked.includes(sw.id)?' on':''}" data-id="${sw.id}">${sweet('a','',sw.id)}<span>${nameRuby(sw)}</span></button>`;
+    const cell=sw=>`<button class="kb-sw${picked.includes(sw.id)?' on':''}" data-id="${sw.id}">${sweet('a','',sw.id)}<span>${nameRuby(sw)}</span>${starsHTML(sw.id)}</button>`;
     card(`<p class="kb-k">ようこそ、おかしの こうぼうへ</p><h2>つくりたい おかしを 2つまで えらんでね</h2>
       <div class="kb-grid">${ALL_SWEETS.map(cell).join('')}</div><button class="big-btn" id="kbN" ${picked.length?'':'disabled'}>これに する</button>`);
     say('つくりたい おかしを 2つまで えらんでね');
@@ -3166,7 +3172,7 @@ function koboPickNext(){
   const cand=ALL_SWEETS.filter(s=>!K.made[s.id]);
   const list=cand.length?cand:ALL_SWEETS;
   const draw=()=>{
-    const cell=sw=>`<button class="kb-sw${picked.includes(sw.id)?' on':''}" data-id="${sw.id}">${sweet('a','',sw.id)}<span>${nameRuby(sw)}</span>${K.made[sw.id]?'<i>つくった</i>':''}</button>`;
+    const cell=sw=>`<button class="kb-sw${picked.includes(sw.id)?' on':''}" data-id="${sw.id}">${sweet('a','',sw.id)}<span>${nameRuby(sw)}</span>${starsHTML(sw.id)}${K.made[sw.id]?'<i>つくった</i>':''}</button>`;
     o.innerHTML=`<div class="kb-card"><h2>つぎに つくりたい おかしを 2つまで えらんでね</h2><div class="kb-grid">${list.map(cell).join('')}</div>
       <div class="kb-row"><button class="big-btn ghost" id="kbX">やめる</button><button class="big-btn" id="kbN" ${picked.length?'':'disabled'}>これに する</button></div></div>`;
     o.querySelectorAll('.kb-sw').forEach(b=>b.onclick=()=>{const id=b.dataset.id,i=picked.indexOf(id);if(i>=0)picked.splice(i,1);else{if(picked.length>=2)picked.shift();picked.push(id);}sfx('tap',0);draw();});
@@ -3207,7 +3213,7 @@ function kobo(tab){
   if(tab==='now'){
     body=K.targets.length?`<div class="kb-targets">${K.targets.map(id=>{const sw=sweetById(id),ok=canMake(id);
       return `<div class="panel kb-t${ok?' ready':''}"><div class="kb-t-art">${sweet('a','',id)}${sweet('b',' sub',id)}</div>
-        <div class="kb-t-body"><h3>${nameRuby(sw)}</h3>${needChips(id)}
+        <div class="kb-t-body"><h3>${nameRuby(sw)} ${starsHTML(id)}</h3>${needChips(id)}
         ${ok?`<button class="big-btn" data-make="${id}">つくる！</button>`:'<p class="soft">もんだいを とくと ざいりょうが もらえるよ</p>'}</div></div>`;}).join('')}</div>`
     :`<div class="panel kb-none"><p>つぎに つくる おかしを えらぼう</p><button class="big-btn" id="kbPick">えらぶ</button></div>`;
     const mk=Object.keys(K.made).length;
@@ -3216,7 +3222,7 @@ function kobo(tab){
     body=`<div class="zk-grid">${ALL_SWEETS.map(sw=>{
       const shown=K.made[sw.id]||K.targets.includes(sw.id),n=K.made[sw.id]||0;
       return `<div class="zk${shown?'':' locked'}"><div class="zk-art">${sweet('a','',sw.id)}</div><div class="zk-name">${shown?nameRuby(sw):'？？？'}</div>
-        ${shown?needChips(sw.id):''}<div class="zk-note">${n?`つくった ${n}かい`:''}</div>
+        ${shown?starsHTML(sw.id)+needChips(sw.id):''}<div class="zk-note">${n?`つくった ${n}かい`:''}</div>
         ${n&&canMake(sw.id)?`<button class="zk-btn" data-make="${sw.id}">もう いちど つくる</button>`:''}</div>`;}).join('')}</div>`;
   }else{
     const list=tab==='ing'?ING:TOOLS;

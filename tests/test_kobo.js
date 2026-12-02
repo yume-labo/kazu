@@ -20,7 +20,7 @@ await pg.click('#kbN');await pg.waitForTimeout(500);
 console.log('kobo state',JSON.stringify(await pg.evaluate("window.__okashi.S.kobo")),await pg.evaluate("document.body.className"));
 await pg.screenshot({path:'shots/k2.png'});
 // 材料を足して作る
-await pg.evaluate(()=>{const o=window.__okashi;['egg','sugar','sugar','oven'].forEach(o.giveItem);});
+await pg.evaluate(()=>{const o=window.__okashi;['egg','sugar','sugar','nuts','nuts','bowl','pipe','oven'].forEach(o.giveItem);});
 await pg.evaluate("window.__okashi.ck.go('kobo','now')");await pg.waitForTimeout(300);
 console.log('canMake macaron',await pg.evaluate("window.__okashi.canMake('macaron')"));
 await pg.click('[data-make=macaron]');await pg.waitForTimeout(400);await pg.screenshot({path:'shots/k3.png'});
