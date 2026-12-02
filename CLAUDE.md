@@ -56,3 +56,4 @@
 - セーブは `S.kobo`（opened/targets/made/inv/tools/seen/tt）。入手は結果画面で `runReward()` → `koboAfterSeries()`、けいそく（kresult）は `KB` でブロンズ/シルバー/ゴールド（1問あたり 5/3.5/2.5秒、1回で正解80%以上）。
 - 画面 `kobo`（つくる/レシピ/ざいりょう/どうぐ）。イラスト `itemSVG()` は仮（手順5で磨く）。テストは `node tests/test_kobo.js`。
 - 未対応：けいそくメニューにブロンズ等の基準表示、読み上げの追加確認、とけい等はけいそく以外のはやわざボーナス。
+- かせきクッキー（2026/12/02）：シリーズ2回ごとに「？？？のかせきクッキー」が1まい（`fossilDrop`、同じピースは出ない）。ピースが全部（3〜4）そろうと、こうぼうの「かせき」タブが「パズル！」になる。はめると恐竜が色づいて完成（`fossilBind`）、次の恐竜が自動で？？？に。`DINOS`（今は ティラノ・ステゴ。SVG `dTrexArt/dStegoArt` は仮。ユーザーの画像に差しかえ可）。`S.kobo.fossil={done,got,ctr}`。テスト `node tests/test_fossil.js`。
