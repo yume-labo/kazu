@@ -648,6 +648,7 @@ div.t3-full{font-size:30px;margin-bottom:4px}
 .ik-lb{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#F6D2DA;color:var(--ink);font-weight:900;font-size:14px;border-radius:999px;padding:2px 14px;white-space:nowrap}
 .ik-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:470px;--seat:clamp(34px,4vw,46px)}
 .ik-c{display:grid;place-items:center;width:var(--seat);height:var(--seat)}
+.ik-vis.cover .ik-b{display:none}.ik-lid{display:none;border-radius:50%;background:repeating-linear-gradient(45deg,#EAF3FC 0 6px,#DCEBFA 6px 12px);border:3px solid #93C4F2;color:#3E8FD6;font-weight:900;font-size:22px;animation:pop .4s cubic-bezier(.3,1.6,.5,1) both}.ik-vis.cover .ik-lid{display:grid}.ik-b{animation:fadein .2s both}
 .ik-hide{border-radius:50%;background:repeating-linear-gradient(45deg,#EAF3FC 0 6px,#DCEBFA 6px 12px);border:3px dashed #93C4F2;color:#3E8FD6;font-weight:900;font-size:20px}
 .ik-eq{align-items:center}
 .ik-eq .ik-w{font-family:var(--f-disp);font-weight:900;font-size:.62em;color:var(--muted);margin:0 .08em}
@@ -1833,6 +1834,7 @@ function flash(o){
     const p=queue[i];hinted=false;moving=false;dots();
     if(o.hint)$('#hintBtn').disabled=!p.fact;
     $('#card').innerHTML=`${p.prompt?`<p class="f-prompt">${p.prompt}</p>`:''}${p.visual?`<div class="f-visual">${p.visual()}</div>`:''}<div id="feq">${p.eqHTML?p.eqHTML():eqTokens(p.tokens)}</div><div class="fb" id="fb" aria-live="polite"></div>`;
+    if(p.voice)say(p.voice);
     t0=performance.now();
     K=makeAnswer(String(p.ans).length,b=>{const el=$('#card [data-slot="main"]');if(el)el.textContent=b;},(v,t)=>judge(v,t));
     K.hint=o.hint&&p.fact?showHint:null;
@@ -2841,10 +2843,15 @@ function t3play(cfg){
 // 「a と □ で n」「n は a と □」。n は 2〜9、a は 1〜n−1
 const IK=[];for(let n=2;n<=9;n++)for(let a=1;a<n;a++)IK.push({a,n,ans:n-a});
 const IK_KIND={to:'2と □で 8',wa:'8は 2と □',mix:'まぜまぜ'};
+const IK_RANGE=[{v:1,lb:'1だけ',tag:'こたえ 1'},{v:2,lb:'1と 2',tag:'こたえ 1〜2'},{v:3,lb:'1と 2と 3',tag:'こたえ 1〜3'},{v:0,lb:'ぜんぶ',tag:''}];
+const ikMax=()=>{const v=S.settings.ikmax;return IK_RANGE.some(r=>r.v===v)?v:0;};
+const ikRangeTag=()=>{const r=IK_RANGE.find(x=>x.v===ikMax());return r&&r.tag?'・'+r.tag:'';};
 function ikVis(f,done){
   const known=fill(f.a,'a').map(()=>`<span class="ik-c">${sweet('a')}</span>`).join('');
-  const hid=Array(f.ans).fill(0).map((_,i)=>done?`<span class="ik-c">${sweet('b')}</span>`:'<span class="ik-c ik-hide">？</span>').join('');
-  return `<div class="ik-vis"><div class="ik-plate"><span class="ik-lb">ぜんぶで ${f.n}こ</span><div class="ik-row">${known}${hid}</div></div></div>`;
+  // さいしょは ぜんぶ みせて、すこし したら ふた（かず は かぞえられない 1つ）で かくす
+  const hid=Array(f.ans).fill(0).map(()=>`<span class="ik-c${done?'':' ik-b'}">${sweet('b')}</span>`).join('');
+  if(!done)later(()=>{const v=$('#ikv');if(v)v.classList.add('cover');},1800);
+  return `<div class="ik-vis"${done?'':' id="ikv"'}><div class="ik-plate"><span class="ik-lb">ぜんぶで ${f.n}こ</span><div class="ik-row">${known}${hid}${done?'':'<span class="ik-c ik-lid">？</span>'}</div></div></div>`;
 }
 function ikEq(f,form){
   const sl='<span class="term"><span class="slot active" data-slot="main"></span></span>',w=t=>`<span class="opr ik-w">${t}</span>`,nn=x=>`<span class="n">${x}</span>`;
@@ -2854,6 +2861,7 @@ function ik(){
   app.innerHTML=`<section class="menu">
     ${tag('2','いくつと いくつ','9までの かず')}
     <p class="menu-lead">かくれた おかしは なんこ かな？</p>
+    <div class="e-range"><span>こたえは</span><div class="seg" id="ikSeg">${IK_RANGE.map(r=>`<button data-v="${r.v}" aria-pressed="${ikMax()===r.v}">${r.lb}</button>`).join('')}</div></div>
     <div class="choice-row">
       <button class="choice" data-k="to">${sweet('a')}<span class="c-ex">2と □で 8</span><span class="c-lb">あわせて いくつ</span></button>
       <button class="choice" data-k="wa">${sweet('a')}<span class="c-ex">8は 2と □</span><span class="c-lb">わけると いくつ</span></button>
@@ -2866,17 +2874,19 @@ function ik(){
       <button class="choice" data-k="mix" data-np="1"><span class="c-ex">まぜまぜ</span><span class="c-lb">どちらも でるよ</span><span class="c-m">えなし</span></button>
     </div>
   </section>`;
+  app.querySelectorAll('#ikSeg button').forEach(b=>b.addEventListener('click',()=>{S.settings.ikmax=+b.dataset.v;save();sfx('tap',0);app.querySelectorAll('#ikSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));}));
   app.querySelectorAll('.choice').forEach(b=>b.addEventListener('click',()=>go('ikplay',b.dataset.np?{kind:b.dataset.k,np:true}:b.dataset.k)));
 }
 function ikplay(arg){
   const np=!!(arg&&typeof arg==='object'&&arg.np),kind=np?arg.kind:arg;
   startSession();
-  const list=shuffle(IK).slice(0,10);
+  const mx=ikMax(),pool=IK.filter(f=>!mx||f.ans<=mx);
+  let list=[];while(list.length<10){let blk=shuffle(pool);if(list.length&&blk[0]===list[list.length-1])blk=blk.slice(1).concat(blk[0]);list=list.concat(blk);}list=list.slice(0,10);
   const problems=list.map((f,i)=>{const form=kind==='mix'?(i%2?'wa':'to'):kind;
-    return {ans:f.ans,tokens:[],prompt:np?'':form==='to'?`${f.a}こと なんこで ${f.n}こ？`:`${f.n}こは ${f.a}こと なんこ？`,
+    return {ans:f.ans,tokens:[],voice:np?(form==='to'?`${f.a}と いくつで ${f.n}？`:`${f.n}は ${f.a}と いくつ？`):(form==='to'?`${f.a}こと なんこで ${f.n}こ？`:`${f.n}こは ${f.a}こと なんこ？`),prompt:np?'':form==='to'?`${f.a}こと なんこで ${f.n}こ？`:`${f.n}こは ${f.a}こと なんこ？`,
       visual:np?null:()=>ikVis(f,false),eqHTML:()=>ikEq(f,form),
       explain:()=>ikVis(f,true)+`<div class="helpers"><div class="helper">${form==='to'?`${f.a} と ${f.ans} で ${f.n}`:`${f.n} は ${f.a} と ${f.ans}`}</div></div>`};});
-  flash({tag:tag('2','いくつと いくつ',IK_KIND[kind]+(np?'・えなし':'')),problems,hint:false,onEnd:r=>go('result',{...r,from:'ik',kind,np})});
+  flash({tag:tag('2','いくつと いくつ',IK_KIND[kind]+(np?'・えなし':'')+ikRangeTag()),problems,hint:false,onEnd:r=>go('result',{...r,from:'ik',kind,np})});
 }
 
 /* ---------- records ---------- */
