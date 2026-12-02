@@ -652,6 +652,41 @@ div.t3-full{font-size:30px;margin-bottom:4px}
 .ik-eq{align-items:center}
 .ik-eq .ik-w{font-family:var(--f-disp);font-weight:900;font-size:.62em;color:var(--muted);margin:0 .08em}
 @media (max-width:820px){.steps.s5{grid-template-columns:1fr}}
+
+/* ---- おかしの こうぼう ---- */
+body.kobo{--bg:#FFF4E2;--edge:#F0DCC2;background-image:linear-gradient(45deg,rgba(226,181,74,.08) 25%,transparent 25%,transparent 75%,rgba(226,181,74,.08) 75%),linear-gradient(45deg,rgba(226,181,74,.08) 25%,transparent 25%,transparent 75%,rgba(226,181,74,.08) 75%);background-size:56px 56px;background-position:0 0,28px 28px}
+.kobo-ov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(255,244,226,.97);transition:opacity .8s ease;overflow:auto}
+.kobo-ov[hidden]{display:none}
+.kobo-ov.white{background:#fff;opacity:1}
+.kb-card{width:min(720px,100%);background:#fff;border-radius:28px;padding:24px 26px;text-align:center;box-shadow:0 0 0 6px #fff,0 0 0 9px #F3D9B0,0 20px 50px rgba(120,80,40,.25);display:flex;flex-direction:column;gap:12px;align-items:center;animation:kbin .6s ease both}
+@keyframes kbin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.kb-card h2{margin:0;font-size:26px}.kb-card p{margin:0;font-size:19px;font-weight:700}
+.kb-k{color:var(--gold);font-weight:900;font-size:18px;display:flex;gap:8px;justify-content:center}
+.kb-k .p,.kb-k .isvg{width:64px;height:64px}
+.kb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;width:100%}
+.kb-sw,.kb-it{position:relative;border:3px solid var(--edge);background:#fff;border-radius:16px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;font-size:13px;color:var(--ink);cursor:pointer}
+.kb-sw.on,.kb-it.on{border-color:var(--accent);background:#FFF0F4;box-shadow:0 3px 0 var(--ribbon)}
+.kb-sw .p{width:56px;height:56px}.kb-sw i{position:absolute;top:2px;right:4px;font-size:11px;color:var(--mint-d);font-style:normal}
+.kb-gift{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(460px,100%)}
+.kb-it .isvg{width:72px;height:72px}.kb-it span{font-size:16px}
+.kb-row{display:flex;gap:12px}.big-btn[disabled]{opacity:.4;box-shadow:none}
+.isvg{width:44px;height:44px;display:block}.isvg.sil{filter:brightness(0) opacity(.18)}
+.kb-tabs{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.kb-tab{border:0;background:#fff;border-radius:999px;padding:9px 20px;font-weight:900;font-size:16px;color:var(--muted);box-shadow:0 3px 0 var(--edge)}
+.kb-tab.on{background:var(--accent);color:#fff;box-shadow:0 3px 0 #C74469}
+.kb-targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.kb-t{display:flex;gap:14px;align-items:center}.kb-t.ready{box-shadow:0 0 0 4px #F6D365}
+.kb-t-art{display:flex;flex-direction:column;gap:4px}.kb-t-art .p{width:72px;height:72px}.kb-t-art .sub{display:none}
+.kb-t-body h3{margin:0 0 6px;font-size:20px}
+.nds{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;justify-content:center}
+.nd{display:flex;flex-direction:column;align-items:center;background:#FAF3EE;border-radius:12px;padding:4px 8px;opacity:.55}
+.nd.ok{opacity:1;background:#E6F6EF}.nd b{font-family:var(--f-num);font-size:14px}
+.kb-none{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:700;font-size:19px}
+.kb-ia .isvg{width:72px;height:72px}
+.kobo-panel{margin-top:16px}.kp-r{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:18px}.kp-r .p{width:40px;height:40px}.kp-ok{color:var(--mint-d);font-weight:900}
+.kgain{background:#fff;border-radius:20px;padding:12px 18px;box-shadow:0 4px 0 var(--edge),0 0 0 3px #F6D365;display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0;animation:kbin .6s 1.5s ease both}
+.kg-it{display:flex;align-items:center;gap:10px;font-weight:900;font-size:19px}.kg-it .isvg{width:48px;height:48px}
+.kg-tier{margin:0;font-weight:900;color:#B88A1E}.kg-go{border:0;background:var(--accent);color:#fff;border-radius:999px;padding:9px 20px;font-weight:900;font-size:16px;box-shadow:0 3px 0 #C74469}
 </style>
 </head>
 <body>
@@ -874,7 +909,7 @@ function split(f){if(f.op==='+'){const L=10-f.a;return {L,R:f.b-L};}return {L:10
 // このPCの ブラウザ（localStorage）に ほぞんし、Claudeアカウント（db の data/users/<id>/save）にも ひかえを おく
 const KEY='okashibako-10-v1';
 const DEF={goal:3,sound:true,voice:true};
-const S={facts:{},stamps:[],tbest:{},tlog:[],settings:{...DEF},shop:null,clock:{},updatedAt:0};
+const S={facts:{},stamps:[],tbest:{},tlog:[],settings:{...DEF},shop:null,clock:{},kobo:null,updatedAt:0};
 function freshShop(){return {name:'',total:0,current:'macaron',unlocked:1,specials:[],boxes:[]};}
 function applyData(d){
   if(!d||typeof d!=='object')return;
@@ -884,6 +919,7 @@ function applyData(d){
   S.tlog=Array.isArray(d.tlog)?d.tlog:[];
   S.clock=d.clock&&typeof d.clock==='object'&&!Array.isArray(d.clock)?d.clock:{};
   S.settings={...DEF,...(d.settings||{})};
+  S.kobo=fixKobo(d.kobo);
   S.updatedAt=+d.updatedAt||0;
   const sh=d.shop&&typeof d.shop==='object'?d.shop:null;
   if(sh){
@@ -903,7 +939,7 @@ function applyData(d){
     S.shop.unlocked=Math.min(SWEETS.length,1+Math.floor(Math.floor(ok/10)/3));
   }
 }
-function snapshot(){return JSON.parse(JSON.stringify({v:2,facts:S.facts,stamps:S.stamps,tbest:S.tbest,tlog:S.tlog,settings:S.settings,shop:S.shop,clock:S.clock,updatedAt:S.updatedAt}));}
+function snapshot(){return JSON.parse(JSON.stringify({v:2,facts:S.facts,stamps:S.stamps,tbest:S.tbest,tlog:S.tlog,settings:S.settings,shop:S.shop,clock:S.clock,kobo:S.kobo,updatedAt:S.updatedAt}));}
 function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}applyData(d||{});}
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(snapshot()));}catch(e){}}
 function save(){S.updatedAt=Date.now();saveLocal();queueRemote();}
@@ -1334,7 +1370,7 @@ const ICON_CHERRY='<svg class="c-ico" viewBox="0 0 44 30" aria-hidden="true"><pa
 const KIND={add:'たしざん',sub:'ひきざん',mix:'まぜまぜ'};
 
 /* ---------- router ---------- */
-function go(name,arg){lastScreen=name;document.body.dataset.screen=name;if(['s1','guided','sokko','keisoku','ckplay'].includes(name)){FX.parts.length=0;document.querySelectorAll('.popper').forEach(e=>e.remove());}document.querySelectorAll('.flyer').forEach(e=>e.remove());hush();K=null;clearTimers();window.scrollTo(0,0);SCREENS[name](arg);try{window.focus();}catch(e){}}
+function go(name,arg){lastScreen=name;document.body.dataset.screen=name;if(['s1','guided','sokko','keisoku','ckplay'].includes(name)){FX.parts.length=0;document.querySelectorAll('.popper').forEach(e=>e.remove());}document.querySelectorAll('.flyer').forEach(e=>e.remove());hush();K=null;clearTimers();window.scrollTo(0,0);SCREENS[name](arg);applyKoboTheme();try{window.focus();}catch(e){}}
 
 /* ---------- home ---------- */
 function step(to,no,name,sub,band){
@@ -1364,6 +1400,7 @@ function home(){
         <button class="link-btn" data-go="zukan">おかし ずかんを みる</button>
       </div>
     </div>
+    ${koboPanelHTML()}
     <h2 class="play-h">けいさんで あそぶ</h2>
     <div class="steps s5">
       ${step('s1','1','10を つくろう','あと いくつで 10？','つぎは いくつと いくつ ▶')}
@@ -1395,6 +1432,7 @@ function home(){
   app.querySelectorAll('[data-t3]').forEach(b=>b.addEventListener('click',()=>go('t3menu',b.dataset.t3)));
   app.querySelectorAll('[data-ego]').forEach(b=>b.addEventListener('click',()=>go('emenu',b.dataset.ego)));
   app.querySelectorAll('[data-ckgo]').forEach(b=>b.addEventListener('click',()=>go('ckplay',{k:+b.dataset.ckgo})));
+  if(!koboOn()&&koboAvail())later(koboIntro,700);
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
@@ -1865,6 +1903,7 @@ function rewardHTML(){
   return `<div class="reward"><div class="rw-head">おかし <b>+${n}</b> こ <span class="rw-total">（ぜんぶで ${S.shop.total}こ）</span></div><div id="rwbox"></div><div class="rw-msg" id="rwmsg"></div></div>`;
 }
 function runReward(){
+  koboAfterSeries();
   const start=SES.start,end=S.shop.total,unl=SES.unlocks.slice();
   const box=$('#rwbox');
   const kindOf=b=>S.shop.boxes[b]||S.shop.current;
@@ -1944,6 +1983,7 @@ function gresult(cfg){
   celebrateClear();say('5もん できたね！ つぎは どうしたい？');runReward();
 }
 function kresult(r){
+  KB={key:r.mode+'-'+r.n,ms:r.ms,n:r.n,ok:r.ok};
   const per=(r.ms/r.n/1000).toFixed(1);
   const opts=[
     {lb:'もう いちど',sub:KIND[r.mode]+'・'+r.n+'もん',act:()=>go('keisoku',{mode:r.mode,n:r.n})},
@@ -2946,11 +2986,267 @@ $('#soundBtn').addEventListener('click',()=>{S.settings.sound=!S.settings.sound;
 $('#parentBtn').addEventListener('click',openParent);
 $('#homeBtn').addEventListener('click',()=>go('home'));
 
-const SCREENS={ik,ikplay,home,zukan,s1,s2,s3,s4,guided,gresult,sokko,keisoku,kresult,result,rec,ckplay,cresult,emenu,eplay,t3menu,t3play};
+/* =====================================================================
+   おかしの こうぼう（図鑑コンプリート後）  仕様: docs/kobo.md
+   ===================================================================== */
+const ING=[
+  {id:'egg',name:'たまご',kana:'たまご'},{id:'flour',name:'こむぎこ',kana:'こむぎこ'},{id:'sugar',name:'さとう',kana:'さとう'},
+  {id:'butter',name:'バター',kana:'ばたー'},{id:'milk',name:'ぎゅうにゅう',kana:'ぎゅうにゅう'},{id:'cream',name:'なまクリーム',kana:'なまくりーむ'},
+  {id:'berry',name:'いちご',kana:'いちご'},{id:'choco',name:'チョコ',kana:'ちょこ'},{id:'fruit',name:'フルーツ',kana:'ふるーつ'},
+  {id:'gel',name:'ゼリーのもと',kana:'ぜりーのもと'},{id:'nuts',name:'ナッツ',kana:'なっつ'},{id:'spray',name:'カラースプレー',kana:'からーすぷれー'}
+];
+const TOOLS=[
+  {id:'bowl',name:'ボウル',kana:'ぼうる'},{id:'whisk',name:'あわだてき',kana:'あわだてき'},{id:'oven',name:'オーブン',kana:'おーぶん'},
+  {id:'pin',name:'めんぼう',kana:'めんぼう'},{id:'mold',name:'かた',kana:'かた'},{id:'pipe',name:'しぼりぶくろ',kana:'しぼりぶくろ'},
+  {id:'fridge',name:'れいぞうこ',kana:'れいぞうこ'},{id:'spatula',name:'へら',kana:'へら'}
+];
+const ITEM_BY=Object.fromEntries(ING.concat(TOOLS).map(x=>[x.id,x]));
+const isTool=id=>TOOLS.some(t=>t.id===id);
+// レシピ：ざいりょう（へる）＋どうぐ（のこる）
+const RECIPES={
+  macaron:{ing:{egg:2,sugar:1},tools:['whisk','oven']},
+  cookie:{ing:{flour:2,butter:1},tools:['bowl','oven']},
+  donut:{ing:{flour:2,egg:1},tools:['bowl','oven']},
+  cupcake:{ing:{flour:1,egg:1,milk:1},tools:['bowl','oven']},
+  jelly:{ing:{gel:1,sugar:1,fruit:1},tools:['mold','fridge']},
+  shortcake:{ing:{flour:1,egg:1,cream:1,berry:1},tools:['whisk','oven']},
+  roll:{ing:{egg:2,flour:1,cream:1},tools:['spatula','oven']},
+  icecream:{ing:{milk:1,cream:1,sugar:1},tools:['bowl','fridge']},
+  candy:{ing:{sugar:2,spray:1},tools:['mold']},
+  heart:{ing:{choco:2,milk:1},tools:['mold','fridge']},
+  tart:{ing:{flour:1,butter:1,fruit:2},tools:['pin','oven']},
+  lollipop:{ing:{sugar:2,nuts:1},tools:['mold']},
+  goldmac:{ing:{egg:2,sugar:2,spray:1},tools:['whisk','oven']},
+  rainbow:{ing:{flour:2,egg:1,spray:2},tools:['bowl','pipe','oven']},
+  crown:{ing:{flour:2,egg:1,cream:1,berry:2,spray:1},tools:['whisk','pipe','oven']}
+};
+const PRESENT=['egg','flour','sugar','bowl','whisk','oven'];
+const TT_TIERS=[{n:'ブロンズ',kana:'ぶろんず',sec:5,c:'#C98A4B'},{n:'シルバー',kana:'しるばー',sec:3.5,c:'#9AA7B5'},{n:'ゴールド',kana:'ごーるど',sec:2.5,c:'#E2B54A'}];
+function freshKobo(){return {opened:false,targets:[],made:{},inv:{},tools:[],seen:{},tt:{}};}
+function fixKobo(k){
+  const o={...freshKobo(),...(k&&typeof k==='object'?k:{})};
+  if(!Array.isArray(o.targets))o.targets=[];o.targets=o.targets.filter(id=>RECIPES[id]).slice(0,2);
+  if(!Array.isArray(o.tools))o.tools=[];o.tools=o.tools.filter(isTool);
+  for(const f of ['made','inv','seen','tt'])if(!o[f]||typeof o[f]!=='object'||Array.isArray(o[f]))o[f]={};
+  o.opened=!!o.opened;return o;
+}
+const koboAvail=()=>ALL_SWEETS.every(s=>isUnlocked(s.id));
+const koboOn=()=>!!(S.kobo&&S.kobo.opened);
+function applyKoboTheme(){document.body.classList.toggle('kobo',koboOn());}
+function haveItem(id){const K=S.kobo;return isTool(id)?(K.tools.includes(id)?1:0):(K.inv[id]||0);}
+function canMake(rid){const r=RECIPES[rid];return Object.entries(r.ing).every(([i,n])=>haveItem(i)>=n)&&r.tools.every(t=>haveItem(t)>0);}
+function giveItem(id){
+  const K=S.kobo;K.seen[id]=1;
+  if(isTool(id)){if(!K.tools.includes(id))K.tools.push(id);}else K.inv[id]=(K.inv[id]||0)+1;
+}
+function koboPickReward(){
+  const K=S.kobo,need=[];
+  for(const rid of K.targets){const r=RECIPES[rid];
+    for(const [i,n] of Object.entries(r.ing))if((K.inv[i]||0)<n&&!need.includes(i))need.push(i);
+    for(const t of r.tools)if(!K.tools.includes(t)&&!need.includes(t))need.push(t);}
+  const any=ING.map(x=>x.id).concat(TOOLS.map(t=>t.id).filter(t=>!K.tools.includes(t)));
+  const pool=need.length&&Math.random()<.7?need:any;
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+// シリーズ（もんだいの ひとまとまり）が おわるたびに 1つ。はやわざは きじゅんを はじめて こえたら ふえる
+let KB=null;
+function koboAfterSeries(){
+  if(!koboOn())return;
+  const K=S.kobo,gains=[];
+  const can0=K.targets.filter(canMake);
+  gains.push(koboPickReward());
+  let tierNames=[];
+  if(KB&&KB.key){
+    const per=KB.ms/KB.n/1000,okRate=KB.ok/KB.n,cur=K.tt[KB.key]||0;
+    let got=0;if(okRate>=.8)TT_TIERS.forEach((t,i)=>{if(per<=t.sec)got=i+1;});
+    for(let i=cur;i<got;i++){gains.push(koboPickReward());tierNames.push(TT_TIERS[i].n);}
+    if(got>cur)K.tt[KB.key]=got;
+  }
+  KB=null;
+  gains.forEach(giveItem);save();
+  const now=K.targets.filter(canMake).filter(id=>!can0.includes(id));
+  const res=$('.result');const ask=res&&res.querySelector('.res-ask');
+  if(!res)return;
+  const html=`<div class="kgain">${tierNames.length?`<p class="kg-tier">はやわざ ごほうび！ ${tierNames.join('・')}</p>`:''}
+    ${gains.map(g=>`<div class="kg-it">${itemSVG(g)}<span>${ITEM_BY[g].name} を もらったよ！</span></div>`).join('')}
+    ${K.targets.filter(canMake).length?`<button class="kg-go" id="kgGo">${sweetById(K.targets.filter(canMake)[0]).name} が つくれるよ！ こうぼうへ ▶</button>`:''}</div>`;
+  (ask||res).insertAdjacentHTML(ask?'beforebegin':'beforeend',html);
+  const b=$('#kgGo');if(b)b.addEventListener('click',()=>go('kobo','now'));
+  later(()=>sfx(now.length?'unlock':'tick'),1600);
+}
+/* ---------- いらすと（ざいりょう・どうぐ） ---------- */
+function itemSVG(id,sil){
+  const D={
+    egg:'<ellipse cx="20" cy="22" rx="10" ry="13" fill="#FFF3DC" stroke="#E8CDA0" stroke-width="1.6"/><ellipse cx="16" cy="16" rx="3" ry="4.5" fill="#fff" opacity=".8"/>',
+    flour:'<path d="M9 14 Q20 7 31 14 L33 34 Q20 38 7 34Z" fill="#F4E8D0" stroke="#D9C197" stroke-width="1.6"/><path d="M11 13 Q20 18 29 13" fill="none" stroke="#D9C197" stroke-width="1.6"/><path d="M20 24c-2-2-5 0-3 3l3 3 3-3c2-3-1-5-3-3z" fill="#EE5F86"/>',
+    sugar:'<rect x="9" y="17" width="22" height="17" rx="4" fill="#fff" stroke="#BFD6EA" stroke-width="1.6"/><rect x="11" y="10" width="18" height="8" rx="3" fill="#E8F2FB" stroke="#BFD6EA" stroke-width="1.6"/><path d="M30 8l1.2 2.8L34 12l-2.8 1.2L30 16l-1.2-2.8L26 12l2.8-1.2z" fill="#F6D365"/>',
+    butter:'<path d="M6 17l6-6h22v14l-6 6H6z" fill="#FBE38A" stroke="#E2C25A" stroke-width="1.6"/><path d="M6 17h22v14M28 17l6-6" fill="none" stroke="#E2C25A" stroke-width="1.6"/><rect x="10" y="21" width="12" height="3" rx="1.5" fill="#fff" opacity=".7"/>',
+    milk:'<path d="M12 12h16l2 6v16H10V18z" fill="#fff" stroke="#9CC4EA" stroke-width="1.6"/><path d="M12 12l4-5h8l4 5" fill="#CFE5F8" stroke="#9CC4EA" stroke-width="1.6"/><circle cx="20" cy="26" r="4.5" fill="#9CC4EA"/>',
+    cream:'<path d="M9 31h22l-2 5H11z" fill="#EFD7C8"/><path d="M11 31c-3-1-3-5 0-6 0-4 4-6 7-4 3-3 8-1 8 3 4 0 5 5 1 6-1 1-2 1-3 1H12z" fill="#fff" stroke="#E9D6D2" stroke-width="1.6"/><path d="M20 12c-2 3 2 4 0 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+    berry:'<path d="M20 35C9 28 8 17 12 14c3-2 6-1 8 1 2-2 5-3 8-1 4 3 3 14-8 21z" fill="#EE5F86" stroke="#D63F6B" stroke-width="1.4"/><path d="M14 13l6-4 6 4-6 2z" fill="#58B368"/><g fill="#FFE8EE"><ellipse cx="16" cy="21" rx=".9" ry="1.4"/><ellipse cx="22" cy="20" rx=".9" ry="1.4"/><ellipse cx="19" cy="26" rx=".9" ry="1.4"/><ellipse cx="24" cy="26" rx=".9" ry="1.4"/></g>',
+    choco:'<rect x="8" y="9" width="24" height="26" rx="3" fill="#8A5A3C" stroke="#6C412A" stroke-width="1.6"/><path d="M8 17h24M8 26h24M16 9v26M24 9v26" stroke="#6C412A" stroke-width="1.4"/><rect x="10" y="11" width="4" height="4" rx="1" fill="#A97551"/>',
+    fruit:'<circle cx="20" cy="22" r="13" fill="#FFB24D" stroke="#E58A1F" stroke-width="1.6"/><circle cx="20" cy="22" r="9" fill="#FFD27F"/><path d="M20 22V13M20 22l8 4M20 22l-8 4" stroke="#FFB24D" stroke-width="1.4"/><path d="M22 8c3-3 7-2 8 0-3 1-6 1-8 0z" fill="#58B368"/>',
+    gel:'<path d="M9 9h22l2 25H7z" fill="#F7C6D8" stroke="#E08FB0" stroke-width="1.6"/><rect x="9" y="9" width="22" height="6" fill="#EE5F86" opacity=".7"/><circle cx="20" cy="25" r="5" fill="#fff" opacity=".85"/><circle cx="20" cy="25" r="2.4" fill="#F7C6D8"/>',
+    nuts:'<g fill="#C88A55" stroke="#9A6234" stroke-width="1.4"><ellipse cx="14" cy="24" rx="5.5" ry="9" transform="rotate(-25 14 24)"/><ellipse cx="26" cy="22" rx="5.5" ry="9" transform="rotate(20 26 22)"/><ellipse cx="20" cy="30" rx="5.5" ry="8" transform="rotate(80 20 30)"/></g>',
+    spray:'<rect x="11" y="14" width="18" height="21" rx="4" fill="#fff" stroke="#E6C8D2" stroke-width="1.6"/><rect x="10" y="9" width="20" height="6" rx="2" fill="#EE5F86"/><g stroke-width="2.4" stroke-linecap="round"><path d="M15 21l2-2" stroke="#EE5F86"/><path d="M22 20l2 2" stroke="#2FA88E"/><path d="M16 28l3 1" stroke="#F6D365"/><path d="M23 27l1-3" stroke="#93C4F2"/><path d="M26 31l2 0" stroke="#B9A7F0"/></g>',
+    bowl:'<path d="M5 17h30c0 11-6 18-15 18S5 28 5 17z" fill="#B9D9F0" stroke="#7FB1D6" stroke-width="1.6"/><ellipse cx="20" cy="17" rx="15" ry="3.5" fill="#DDEEFA" stroke="#7FB1D6" stroke-width="1.6"/><path d="M11 24c1 4 4 7 8 8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>',
+    whisk:'<path d="M20 4v13" stroke="#B0B6C0" stroke-width="3.2" stroke-linecap="round"/><path d="M20 15C9 18 10 35 20 36c10-1 11-18 0-21z" fill="none" stroke="#9AA3AF" stroke-width="1.8"/><path d="M20 15C15 20 15 31 20 36c5-5 5-16 0-21z" fill="none" stroke="#9AA3AF" stroke-width="1.8"/>',
+    oven:'<rect x="5" y="8" width="30" height="26" rx="4" fill="#E6E9EE" stroke="#A8AFBA" stroke-width="1.6"/><rect x="9" y="16" width="22" height="14" rx="2.5" fill="#6B5A52"/><rect x="11" y="18" width="18" height="10" rx="1.5" fill="#FFB24D" opacity=".85"/><circle cx="11" cy="12" r="1.6" fill="#EE5F86"/><circle cx="17" cy="12" r="1.6" fill="#A8AFBA"/><circle cx="23" cy="12" r="1.6" fill="#A8AFBA"/>',
+    pin:'<rect x="9" y="15" width="22" height="10" rx="5" fill="#E8C288" stroke="#B88F54" stroke-width="1.6"/><rect x="2" y="17.5" width="8" height="5" rx="2.5" fill="#C99A5B"/><rect x="30" y="17.5" width="8" height="5" rx="2.5" fill="#C99A5B"/>',
+    mold:'<path d="M20 5l4.2 9 9.8 1.2-7.2 6.8 1.9 9.7L20 27l-8.7 4.7 1.9-9.7L6 15.2 15.8 14z" fill="#F6D365" stroke="#D6AE3A" stroke-width="1.6" stroke-linejoin="round"/><circle cx="20" cy="18" r="3" fill="#fff" opacity=".6"/>',
+    pipe:'<path d="M10 8l22 4-9 26z" fill="#fff" stroke="#E6C8D2" stroke-width="1.6" stroke-linejoin="round"/><path d="M21 33l4-1.3 1.6-5.2z" fill="#F29BB2"/><path d="M10 8l2-2 20 5" fill="none" stroke="#E6C8D2" stroke-width="1.6"/><path d="M16 14l6 1.1M15 19l7.5 1.4" stroke="#F4D8E0" stroke-width="1.4"/>',
+    fridge:'<rect x="9" y="4" width="22" height="33" rx="4" fill="#E3F1F8" stroke="#9CC4D8" stroke-width="1.6"/><path d="M9 17h22" stroke="#9CC4D8" stroke-width="1.6"/><rect x="25" y="9" width="2.2" height="5" rx="1" fill="#7FA9BF"/><rect x="25" y="21" width="2.2" height="9" rx="1" fill="#7FA9BF"/><path d="M13 9l3 2M13 11l3-2" stroke="#9CC4D8" stroke-width="1.2"/>',
+    spatula:'<rect x="18" y="19" width="4" height="18" rx="2" fill="#C99A5B"/><path d="M12 4h16c2 0 3 2 3 4l-2 12H11L9 8c0-2 1-4 3-4z" fill="#F29BB2" stroke="#D96F8C" stroke-width="1.6"/>'
+  };
+  const body=D[id]||'';
+  return `<svg viewBox="0 0 40 40" class="isvg${sil?' sil':''}" aria-hidden="true">${body}</svg>`;
+}
+/* ---------- 演出：せかいが かわる ---------- */
+function koboOverlay(){
+  let o=$('#kobo');if(!o){o=document.createElement('div');o.id='kobo';o.className='kobo-ov';document.body.appendChild(o);}
+  return o;
+}
+function koboFade(fn){
+  const o=koboOverlay();o.hidden=false;o.classList.add('white');
+  later(()=>{fn();later(()=>o.classList.remove('white'),REDUCED?0:350);},REDUCED?0:900);
+}
+function koboIntro(){
+  if(koboOn()||!koboAvail())return;
+  const o=koboOverlay();o.hidden=false;o.innerHTML='';o.classList.remove('white');
+  sfx('clear');if(!REDUCED){fxCanvas();burst(innerWidth/2,innerHeight/3,-90,360,120,10);crackers();}
+  const K=freshKobo();let picked=[],gift=[];
+  const card=h=>{o.innerHTML=`<div class="kb-card">${h}</div>`;};
+  const step1=()=>{
+    card(`<p class="kb-k">おめでとう！</p><h2>おかしを ぜんぶ あつめたね！</h2><p>ここから さきは <b>おかしの こうぼう</b>。<br>じぶんで おかしを つくれるよ。</p><button class="big-btn" id="kbN">つぎへ</button>`);
+    say('おかしを ぜんぶ あつめたね！ ここから さきは、おかしの こうぼう。');
+    $('#kbN').onclick=()=>{koboFade(()=>{S.kobo=K;document.body.classList.add('kobo');step2();});};
+  };
+  const step2=()=>{
+    const cell=sw=>`<button class="kb-sw${picked.includes(sw.id)?' on':''}" data-id="${sw.id}">${sweet('a','',sw.id)}<span>${nameRuby(sw)}</span></button>`;
+    card(`<p class="kb-k">ようこそ、おかしの こうぼうへ</p><h2>つくりたい おかしを 2つまで えらんでね</h2>
+      <div class="kb-grid">${ALL_SWEETS.map(cell).join('')}</div><button class="big-btn" id="kbN" ${picked.length?'':'disabled'}>これに する</button>`);
+    say('つくりたい おかしを 2つまで えらんでね');
+    o.querySelectorAll('.kb-sw').forEach(b=>b.onclick=()=>{
+      const id=b.dataset.id,i=picked.indexOf(id);
+      if(i>=0)picked.splice(i,1);else{if(picked.length>=2)picked.shift();picked.push(id);}
+      sfx('tap',0);step2();
+    });
+    $('#kbN').onclick=()=>{if(!picked.length)return;K.targets=picked.slice();step3();};
+  };
+  const step3=()=>{
+    const names=K.targets.map(id=>sweetById(id).name).join(' と ');
+    card(`<p class="kb-k">${K.targets.map(id=>sweet('a','',id)).join('')}</p><h2>${names}</h2>
+      <p>ざいりょうと どうぐを あつめると、<br>${names} が つくれるよ！</p><p class="soft">もんだいを ひとつ おえるたびに、ひとつ もらえるよ。</p><button class="big-btn" id="kbN">つぎへ</button>`);
+    say(`ざいりょうと どうぐを あつめると、${K.targets.map(id=>sweetById(id).kana).join('と')}が つくれるよ！`);
+    $('#kbN').onclick=step4;
+  };
+  const step4=()=>{
+    const cell=id=>`<button class="kb-it${gift.includes(id)?' on':''}" data-id="${id}">${itemSVG(id)}<span>${ITEM_BY[id].name}</span></button>`;
+    card(`<p class="kb-k">プレゼント！</p><h2>すきな ものを 2つ えらんでね</h2>
+      <div class="kb-gift">${PRESENT.map(cell).join('')}</div><button class="big-btn" id="kbN" ${gift.length===2?'':'disabled'}>もらう</button>`);
+    say('プレゼント。すきな ものを 2つ えらんでね');
+    o.querySelectorAll('.kb-it').forEach(b=>b.onclick=()=>{
+      const id=b.dataset.id,i=gift.indexOf(id);
+      if(i>=0)gift.splice(i,1);else{if(gift.length>=2)gift.shift();gift.push(id);}
+      sfx('tap',1);step4();
+    });
+    $('#kbN').onclick=()=>{
+      if(gift.length!==2)return;
+      S.kobo=K;gift.forEach(id=>{giveItem(id);if(!isTool(id))giveItem(id);});K.opened=true;save();sfx('unlock');
+      card(`<p class="kb-k">${gift.map(id=>itemSVG(id)).join('')}</p><h2>${gift.map(id=>ITEM_BY[id].name).join(' と ')} を もらったよ！</h2><button class="big-btn" id="kbN">こうぼうに いく</button>`);
+      $('#kbN').onclick=()=>{o.hidden=true;o.innerHTML='';go('kobo','now');};
+    };
+  };
+  step1();
+}
+/* ---------- つぎの おかしを えらぶ ---------- */
+function koboPickNext(){
+  const o=koboOverlay();o.hidden=false;o.classList.remove('white');
+  const K=S.kobo;let picked=[];
+  const cand=ALL_SWEETS.filter(s=>!K.made[s.id]);
+  const list=cand.length?cand:ALL_SWEETS;
+  const draw=()=>{
+    const cell=sw=>`<button class="kb-sw${picked.includes(sw.id)?' on':''}" data-id="${sw.id}">${sweet('a','',sw.id)}<span>${nameRuby(sw)}</span>${K.made[sw.id]?'<i>つくった</i>':''}</button>`;
+    o.innerHTML=`<div class="kb-card"><h2>つぎに つくりたい おかしを 2つまで えらんでね</h2><div class="kb-grid">${list.map(cell).join('')}</div>
+      <div class="kb-row"><button class="big-btn ghost" id="kbX">やめる</button><button class="big-btn" id="kbN" ${picked.length?'':'disabled'}>これに する</button></div></div>`;
+    o.querySelectorAll('.kb-sw').forEach(b=>b.onclick=()=>{const id=b.dataset.id,i=picked.indexOf(id);if(i>=0)picked.splice(i,1);else{if(picked.length>=2)picked.shift();picked.push(id);}sfx('tap',0);draw();});
+    $('#kbX').onclick=()=>{o.hidden=true;o.innerHTML='';};
+    $('#kbN').onclick=()=>{if(!picked.length)return;K.targets=picked.slice();save();o.hidden=true;o.innerHTML='';go('kobo','now');};
+  };
+  draw();
+}
+/* ---------- こうぼう がめん ---------- */
+function needChips(rid){
+  const r=RECIPES[rid];
+  const ing=Object.entries(r.ing).map(([i,n])=>{const h=haveItem(i);return `<span class="nd${h>=n?' ok':''}">${itemSVG(i)}<b>${Math.min(h,99)}/${n}</b></span>`;});
+  const tl=r.tools.map(t=>`<span class="nd tool${haveItem(t)?' ok':''}">${itemSVG(t)}<b>${haveItem(t)?'○':'×'}</b></span>`);
+  return `<div class="nds">${ing.join('')}${tl.join('')}</div>`;
+}
+function doMake(rid){
+  if(!canMake(rid))return;
+  const K=S.kobo,r=RECIPES[rid];
+  for(const [i,n] of Object.entries(r.ing))K.inv[i]-=n;
+  const first=!K.made[rid];K.made[rid]=(K.made[rid]||0)+1;
+  K.targets=K.targets.filter(t=>t!==rid);save();
+  const sw=sweetById(rid),c=$('#celebrate');c.hidden=false;
+  c.innerHTML=`<div class="cel-card${sw.special?' special':''}" role="dialog" aria-modal="true" aria-label="できあがり">
+    <p class="cel-kicker">${first?'はじめて つくれたよ！':'できあがり！'}</p>
+    <div class="cel-art">${sweet('a','',rid)}${sweet('b',' sub',rid)}</div>
+    <div class="cel-name">${nameRuby(sw)}</div>
+    <div class="cel-btns"><button class="big-btn" id="mkOk">やったね！</button></div></div>`;
+  sfx('unlock');if(!REDUCED){fxCanvas();burst(innerWidth/2,innerHeight/2,-90,360,110,10);crackers();}
+  say(`${sw.kana}が できたよ！`);
+  $('#mkOk').addEventListener('click',()=>{c.hidden=true;c.innerHTML='';
+    if(!K.targets.length)koboPickNext();else go('kobo','now');});
+  $('#mkOk').focus();
+}
+function kobo(tab){
+  tab=tab||'now';const K=S.kobo;
+  const tabs=[['now','つくる'],['recipe','レシピ'],['ing','ざいりょう'],['tool','どうぐ']];
+  let body='';
+  if(tab==='now'){
+    body=K.targets.length?`<div class="kb-targets">${K.targets.map(id=>{const sw=sweetById(id),ok=canMake(id);
+      return `<div class="panel kb-t${ok?' ready':''}"><div class="kb-t-art">${sweet('a','',id)}${sweet('b',' sub',id)}</div>
+        <div class="kb-t-body"><h3>${nameRuby(sw)}</h3>${needChips(id)}
+        ${ok?`<button class="big-btn" data-make="${id}">つくる！</button>`:'<p class="soft">もんだいを とくと ざいりょうが もらえるよ</p>'}</div></div>`;}).join('')}</div>`
+    :`<div class="panel kb-none"><p>つぎに つくる おかしを えらぼう</p><button class="big-btn" id="kbPick">えらぶ</button></div>`;
+    const mk=Object.keys(K.made).length;
+    body+=`<p class="zk-lead">つくった おかし ${mk} / ${ALL_SWEETS.length}</p>`;
+  }else if(tab==='recipe'){
+    body=`<div class="zk-grid">${ALL_SWEETS.map(sw=>{
+      const shown=K.made[sw.id]||K.targets.includes(sw.id),n=K.made[sw.id]||0;
+      return `<div class="zk${shown?'':' locked'}"><div class="zk-art">${sweet('a','',sw.id)}</div><div class="zk-name">${shown?nameRuby(sw):'？？？'}</div>
+        ${shown?needChips(sw.id):''}<div class="zk-note">${n?`つくった ${n}かい`:''}</div>
+        ${n&&canMake(sw.id)?`<button class="zk-btn" data-make="${sw.id}">もう いちど つくる</button>`:''}</div>`;}).join('')}</div>`;
+  }else{
+    const list=tab==='ing'?ING:TOOLS;
+    body=`<div class="zk-grid kb-items">${list.map(it=>{const seen=K.seen[it.id]||haveItem(it.id),h=haveItem(it.id);
+      return `<div class="zk${seen?'':' locked'}"><div class="kb-ia">${itemSVG(it.id,!seen)}</div><div class="zk-name">${seen?nameRuby(it):'？？？'}</div>
+        <div class="zk-note">${seen?(tab==='ing'?`いま ${h}こ`:(h?'もっているよ':'いまは ないよ')):''}</div></div>`;}).join('')}</div>`;
+  }
+  app.innerHTML=`<section class="zukan kobo-scr">
+    <div class="zk-head">${tag('★','おかしの こうぼう','')}</div>
+    <div class="kb-tabs">${tabs.map(([k,n])=>`<button class="kb-tab${k===tab?' on':''}" data-tab="${k}">${n}</button>`).join('')}</div>
+    ${body}
+    <div class="res-btns" style="margin-top:22px"><button class="big-btn ghost" id="back">はじめに もどる</button></div></section>`;
+  app.querySelectorAll('.kb-tab').forEach(b=>b.onclick=()=>go('kobo',b.dataset.tab));
+  app.querySelectorAll('[data-make]').forEach(b=>b.onclick=()=>doMake(b.dataset.make));
+  const p=$('#kbPick');if(p)p.onclick=koboPickNext;
+  $('#back').onclick=()=>go('home');
+}
+function koboPanelHTML(){
+  if(!koboOn())return '';
+  const K=S.kobo,t=K.targets;
+  const rows=t.length?t.map(id=>`<div class="kp-r">${sweet('a','',id)}<b>${sweetById(id).name}</b>${canMake(id)?'<span class="kp-ok">つくれるよ！</span>':'<span class="soft">ざいりょうを あつめよう</span>'}</div>`).join('')
+    :'<p class="soft">つぎに つくる おかしを えらぼう</p>';
+  return `<div class="panel kobo-panel"><h2>おかしの こうぼう <small>つくった ${Object.keys(K.made).length} / ${ALL_SWEETS.length}</small></h2>${rows}<button class="link-btn" data-go="kobo">こうぼうへ いく</button></div>`;
+}
+
+const SCREENS={kobo,ik,ikplay,home,zukan,s1,s2,s3,s4,guided,gresult,sokko,keisoku,kresult,result,rec,ckplay,cresult,emenu,eplay,t3menu,t3play};
 load();
 function start(){renderTop();go('home');connectRemote();}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(start);else start();
-window.__okashi={S,addSweet,SWEETS,ck:{CSTAGES,CKDBG,go}};
+window.__okashi={S,addSweet,koboIntro,giveItem,canMake,RECIPES,SWEETS,ck:{CSTAGES,CKDBG,go}};
 })();
 </script>
 </body>
