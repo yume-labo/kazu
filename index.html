@@ -1398,7 +1398,9 @@ function chipHTML(){return `<span class="boxchip" id="boxchip" title="いまの 
 function updateChip(popIt){const c=$('#boxchip');if(!c)return;c.outerHTML=chipHTML();if(popIt){const n=$('#boxchip');if(n){void n.offsetWidth;n.classList.add('pop');}}}
 function md(){const d=new Date();return (d.getMonth()+1)+'/'+d.getDate();}
 /* はやわざ はんこ = アイシングクッキー（かたちは じゅんばん、いろは けいさんの しゅるい、かざりは ★の かず）*/
-const ST_COL={add:['#F6A6BA','#CF6584'],sub:['#9FCBF3','#4F8CCB'],mix:['#92D6C3','#2F937A']};
+const ST_COL={add:['#F6A6BA','#CF6584'],sub:['#9FCBF3','#4F8CCB'],mix:['#92D6C3','#2F937A'],ten:['#F6D58A','#C9962C'],ik:['#C9B8F2','#7C62C9'],t3:['#F7B98A','#D9773A'],ck:['#A8D8F0','#2F7FC6']};
+const ST_KIND={add:'たしざん',sub:'ひきざん',mix:'まぜまぜ',ten:'10を つくろう',ik:'いくつと いくつ',t3:'3つの かず',ck:'とけい'};
+function pushStamp(op,fast){const stp={d:md(),fast,op};S.stamps.push(stp);if(S.stamps.length>300)S.stamps=S.stamps.slice(-300);save();return stp;}
 function scallop(cx,cy,R,n){
   const pts=[],a0=-Math.PI/2-Math.PI/n;
   for(let i=0;i<n;i++){const a=a0+i*2*Math.PI/n;pts.push([cx+R*Math.cos(a),cy+R*Math.sin(a)]);}
@@ -1430,7 +1432,7 @@ function stampSVG(st,i){
     `</svg>`;
 }
 const STAMP_EMPTY=`<span class="stamp empty"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="${scallop(50,51,35,8)}" fill="#FFF8FA" stroke="#EBCBD2" stroke-width="2.4" stroke-dasharray="5 5" stroke-linecap="round"/></svg></span>`;
-function stampHTML(st,i){const r=((i*37)%11)-5;const kind={add:'たしざん',sub:'ひきざん',mix:'まぜまぜ'}[st.op]||'';return `<span class="stamp" style="--r:${r}deg" title="${st.d} ${kind} ★${st.fast}">${stampSVG(st,i)}</span>`;}
+function stampHTML(st,i){const r=((i*37)%11)-5;const kind=ST_KIND[st.op]||'';return `<span class="stamp" style="--r:${r}deg" title="${st.d} ${kind} ★${st.fast}">${stampSVG(st,i)}</span>`;}
 const ICON_CHERRY='<svg class="c-ico" viewBox="0 0 44 30" aria-hidden="true"><path d="M22 2 C18 10 14 14 11 19 M22 2 C26 10 30 14 33 19" stroke="#3F8F4E" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="11" cy="22" r="7" fill="#E2445C"/><circle cx="33" cy="22" r="7" fill="#E2445C"/></svg>';
 const KIND={add:'たしざん',sub:'ひきざん',mix:'まぜまぜ'};
 
@@ -1468,7 +1470,7 @@ function home(){
     ${koboPanelHTML()}
     <h2 class="play-h">けいさんで あそぶ</h2>
     <div class="steps s5">
-      ${step('s1','1','10を つくろう','あと いくつで 10？','つぎは いくつと いくつ ▶')}
+      ${step('s1m','1','10を つくろう','あと いくつで 10？','つぎは いくつと いくつ ▶')}
       ${step('ik','2','いくつと いくつ','2と □で 8','つぎは さくらんぼ ▶')}
       ${step('s2','3','さくらんぼ','10を つくって とく','つぎは はやわざ ▶')}
       ${step('s3','4','はやわざ','すぐに こたえる','つぎは けいそく ▶')}
@@ -1496,7 +1498,8 @@ function home(){
   tmBind();
   app.querySelectorAll('[data-t3]').forEach(b=>b.addEventListener('click',()=>go('t3menu',b.dataset.t3)));
   app.querySelectorAll('[data-ego]').forEach(b=>b.addEventListener('click',()=>go('emenu',b.dataset.ego)));
-  app.querySelectorAll('[data-ckgo]').forEach(b=>b.addEventListener('click',()=>go('ckplay',{k:+b.dataset.ckgo})));
+  app.querySelectorAll('[data-ckgo]').forEach(b=>b.addEventListener('click',()=>go('ckplay',{k:+b.dataset.ckgo,fast:!!S.settings.ckfast})));
+  app.querySelectorAll('#ckSeg button').forEach(b=>b.addEventListener('click',()=>{S.settings.ckfast=b.dataset.f==='1';save();sfx('tap',1);app.querySelectorAll('#ckSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));}));
   if(!koboOn()&&koboAvail())later(koboIntro,700);
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -1528,15 +1531,29 @@ function zukan(){
 }
 
 /* ---------- 1 10を つくろう ---------- */
-function s1(){
+// mode：pic（えで かんがえる）／ fpic（はやわざ えつき）／ fnum（はやわざ しきだけ）
+const HY={pic:{name:'えで かんがえる',fast:false,pic:true},fpic:{name:'はやわざ えつき',fast:true,pic:true},fnum:{name:'はやわざ',fast:true,pic:false}};
+function hyRow(attr){return `<div class="choice-row">${Object.keys(HY).map(m=>`<button class="choice" ${attr(m)}>${HY[m].pic?sweet('a'):''}<span class="c-lb">${HY[m].name}</span><span class="c-m">${HY[m].fast?'ぱっと こたえて ★':'おかしを みて とく'}</span></button>`).join('')}</div>`;}
+function s1m(){
+  app.innerHTML=`<section class="menu">
+    ${tag('1','10を つくろう','あと いくつで 10？')}
+    <p class="menu-lead">7 と □ で 10。はこを いっぱいに しよう。</p>
+    ${hyRow(m=>`data-m="${m}"`)}
+  </section>`;
+  app.querySelectorAll('.choice').forEach(b=>b.addEventListener('click',()=>go('s1',{m:b.dataset.m})));
+}
+function s1(cfg){
+  cfg=cfg&&HY[cfg.m]?cfg:{m:'pic'};const M=HY[cfg.m];
   startSession();
   const ns=shuffle([1,2,3,4,5,6,7,8,9]);
   let extra;do{extra=1+Math.floor(Math.random()*9);}while(extra===ns[8]);ns.push(extra);
-  const problems=ns.map(n=>({tokens:[n,'+','□','=',10],ans:10-n,
-    prompt:'はこを いっぱいに しよう。あと なんこで 10が できる？',
-    visual:()=>sceneHTML([{tokens:fill(n,'a')}],null),
-    explain:()=>sceneHTML([{tokens:[...fill(n,'a'),...fill(10-n,'b')]}],null)+`<div class="helpers"><div class="helper">${n} + ${10-n} = 10</div></div>`}));
-  flash({tag:tag('1','10を つくろう'),problems,hint:false,onEnd:r=>go('result',{...r,from:'s1'})});
+  const problems=ns.map(n=>{const p={tokens:[n,'+','□','=',10],ans:10-n,
+    explain:()=>sceneHTML([{tokens:[...fill(n,'a'),...fill(10-n,'b')]}],null)+`<div class="helpers"><div class="helper">${n} + ${10-n} = 10</div></div>`};
+    if(M.pic){p.prompt='はこを いっぱいに しよう。あと なんこで 10が できる？';p.visual=()=>sceneHTML([{tokens:fill(n,'a')}],null);}
+    return p;});
+  flash({tag:tag('1','10を つくろう',M.fast?M.name:''),problems,hint:false,onEnd:r=>{
+    const stp=M.fast?pushStamp('ten',r.fast):null;
+    go('result',{...r,from:'s1',cfg,hy:M.fast,stamp:stp});}});
 }
 
 /* ---------- 2 さくらんぼ ---------- */
@@ -1818,7 +1835,7 @@ function sokko(arg){
 
 /* ---------- flash engine (1 / 3) ---------- */
 function flash(o){
-  const queue=o.problems.slice(),results=[],retried=new Set(),goal=S.settings.goal;
+  const queue=o.problems.slice(),results=[],retried=new Set(),goal=S.settings.goal*(o.goalX||1);
   let i=0,t0=0,hinted=false,moving=false;
   app.innerHTML=`<section class="flash">
     <div class="g-top">${o.tag}<div class="g-top-r"><div class="dots" id="dots"></div>${chipHTML()}<div class="starcount" id="starc">★ 0</div></div></div>
@@ -2076,8 +2093,8 @@ function kresult(r){
 function result(r){
   const stars=r.results.map(x=>`<span class="rs ${x.fast?'fast':x.ok?'ok':'ng'}">${x.fast?'★':x.ok?'●':'○'}</span>`).join('');
   const opts=r.from==='ik'?[
-    {lb:'もう いちど',sub:'いくつと いくつ・'+IK_KIND[r.kind]+(r.np?'・えなし':''),act:()=>go('ikplay',r.np?{kind:r.kind,np:true}:r.kind)},
-    r.np?{lb:'えで かんがえる',sub:IK_KIND[r.kind],act:()=>go('ikplay',r.kind)}:{lb:'えなしで やる',sub:IK_KIND[r.kind],act:()=>go('ikplay',{kind:r.kind,np:true})},
+    {lb:'もう いちど',sub:'いくつと いくつ・'+IK_KIND[r.kind]+(r.hy?(r.np?'・はやわざ':'・はやわざ えつき'):r.np?'・えなし':''),act:()=>go('ikplay',{kind:r.kind,np:r.np,hy:r.hy})},
+    r.np?{lb:'えで かんがえる',sub:IK_KIND[r.kind],act:()=>go('ikplay',{kind:r.kind,hy:r.hy})}:{lb:'えなしで やる',sub:IK_KIND[r.kind],act:()=>go('ikplay',{kind:r.kind,np:true,hy:r.hy})},
     {lb:'べつの かたちに する',sub:'いくつと いくつ',act:()=>go('ik')},
     {lb:'さくらんぼを やる',act:()=>go('s2')},
     END
@@ -2094,7 +2111,8 @@ function result(r){
     :{lb:'えで かんがえる',sub:KIND[r.cfg.op],act:()=>go('eplay',{...r.cfg,m:'pic'})},
     END
   ]:r.from==='s1'?[
-    {lb:'もう いちど',sub:'10を つくろう',act:()=>go('s1')},
+    {lb:'もう いちど',sub:'10を つくろう・'+HY[(r.cfg&&r.cfg.m)||'pic'].name,act:()=>go('s1',r.cfg)},
+    {lb:'べつの やりかた',sub:'10を つくろう',act:()=>go('s1m')},
     {lb:'いくつと いくつを やる',act:()=>go('ik')},
     END
   ]:[
@@ -2106,7 +2124,7 @@ function result(r){
   app.innerHTML=`<section class="result">
     <div class="res-sign"><span class="sticker${r.from==='e'?' e-st':''}">${r.from==='e'?EMODES[r.cfg.m].no:r.from==='s1'?'1':r.from==='ik'?'2':r.from==='t3'?'3':'4'}</span><b>できあがり！</b></div>
     <div class="res-stars">${stars}</div>
-    <p class="res-num">${r.from==='s3'||(r.from==='e'&&EMODES[r.cfg.m].fast)?`はやわざ ★ <b>${r.fast}</b>　`:''}せいかい <b>${r.ok}</b>　／ ${r.total}もん</p>
+    <p class="res-num">${r.from==='s3'||r.hy||(r.from==='e'&&EMODES[r.cfg.m].fast)?`はやわざ ★ <b>${r.fast}</b>　`:''}せいかい <b>${r.ok}</b>　／ ${r.total}もん</p>
     ${r.stamp?`<div class="res-stamp">${stampHTML(r.stamp,S.stamps.length-1)}<span>はんこ ゲット！</span></div>`:''}
     ${rewardHTML()}
     ${askNext(opts)}
@@ -2473,9 +2491,9 @@ function ckplay(cfg){
   const k=cfg.k,stg=CSTAGES[k];
   startSession();
   const queue=stg.gen(),res=[];
-  let i=0,q=null,ctx=null,phase='q',LT=0;
+  let i=0,q=null,ctx=null,phase='q',LT=0,tq=0;const hy=!!cfg.fast,CK_FAST=S.settings.goal*3*1000;
   app.innerHTML=`<section class="ckplay${stg.fine?' fine':''}">
-    <div class="g-top">${tag(k+1,stg.name,'とけい')}<div class="g-top-r"><button class="chip" id="lsBtn">おはなし</button><div class="dots" id="dots"></div>${chipHTML()}</div></div>
+    <div class="g-top">${tag(k+1,stg.name,hy?'とけい・はやわざ':'とけい')}<div class="g-top-r"><button class="chip" id="lsBtn">おはなし</button><div class="dots" id="dots"></div>${chipHTML()}</div></div>
     <div class="g-board ck-board"><div class="ck-card" id="card"></div><div class="g-side"><div class="bubble" id="bubble" aria-live="polite"></div><div class="ck-side" id="side"></div></div></div>
   </section>`;
   const card=$('#card'),alive=()=>card.isConnected;
@@ -2512,6 +2530,7 @@ function ckplay(cfg){
     ctx={ck:mount(q.clocks),card};
     if(q.setup)q.setup(ctx);
     say(q.voice||q.prompt);
+    tq=performance.now();
     if(q.kind==='read')qRead();else if(q.kind==='set')qSet();else qChoice();
   }
   function hintBtn(){return q.hint?'<button class="hint-btn" id="hintBtn">ヒント</button>':'';}
@@ -2584,11 +2603,11 @@ function ckplay(cfg){
   }
   function done(){
     if(!alive()||phase!=='q')return;K=null;phase='done';
-    const ok=!q.revealed,first=q.wrong===0;
-    res[i]={ok,first,re:!!q.re};dots();
+    const ok=!q.revealed,first=q.wrong===0,fast=hy&&first&&performance.now()-tq<=CK_FAST;
+    res[i]={ok,first,fast,re:!!q.re};dots();
     if(ok){
       addSweet();sfx(first?'fast':'ok');
-      bub(`<span class="good">${pick(first?['せいかい！','ばっちり！','すごい！','ぴったり！']:['できたね！','せいかい！','よく できたね！'])}</span><br><span class="ans-say">${q.ansTxt}</span>`,q.ansVo);
+      bub(`${fast?'<span class="fb-fast">はやわざ！ ★</span><br>':''}<span class="good">${pick(first?['せいかい！','ばっちり！','すごい！','ぴったり！']:['できたね！','せいかい！','よく できたね！'])}</span><br><span class="ans-say">${q.ansTxt}</span>`,q.ansVo);
       $('#side').innerHTML='';
       later(nextQ,first?1700:1900);
     }else{
@@ -2606,35 +2625,38 @@ function ckplay(cfg){
     const prev=r.best;r.n=(+r.n||0)+1;r.base=base.length;r.last=md();
     const isBest=prev==null||first>prev;if(isBest)r.best=first;
     save();
-    go('cresult',{k,res:res.filter(Boolean),first,base:base.length,prev,isBest});
+    const stp=hy?pushStamp('ck',res.filter(x=>x&&x.fast).length):null;
+    go('cresult',{k,res:res.filter(Boolean),first,base:base.length,prev,isBest,hy,stamp:stp,fast:stp?stp.fast:0});
   }
   $('#lsBtn').addEventListener('click',()=>{if(phase!=='q')return;clearTimers();runLesson(showQ);});
   const rec0=S.clock['c'+(k+1)];
-  if(cfg.lesson||!rec0||!rec0.n)runLesson(showQ);else showQ();
+  if(cfg.lesson||(!hy&&(!rec0||!rec0.n)))runLesson(showQ);else showQ();
 }
 function cresult(r){
   const stg=CSTAGES[r.k];
   const stars=r.res.map(x=>`<span class="rs ${x.first?'fast':x.ok?'ok':'ng'}">${x.first?'★':x.ok?'●':'○'}</span>`).join('');
-  const opts=[{lb:'もう いちど',sub:`${r.k+1} ${stg.name}`,act:()=>go('ckplay',{k:r.k})}];
-  if(r.k<CSTAGES.length-1)opts.push({lb:'つぎの とけいへ',sub:`${r.k+2} ${CSTAGES[r.k+1].name}`,act:()=>go('ckplay',{k:r.k+1})});
+  const opts=[{lb:'もう いちど',sub:`${r.k+1} ${stg.name}${r.hy?'・はやわざ':''}`,act:()=>go('ckplay',{k:r.k,fast:r.hy})}];
+  if(r.k<CSTAGES.length-1)opts.push({lb:'つぎの とけいへ',sub:`${r.k+2} ${CSTAGES[r.k+1].name}`,act:()=>go('ckplay',{k:r.k+1,fast:r.hy})});
   opts.push({lb:'おはなしから やる',sub:`${r.k+1} ${stg.name}`,act:()=>go('ckplay',{k:r.k,lesson:true})});
   opts.push(END);
   app.innerHTML=`<section class="result ckres">
     <div class="res-sign"><span class="sticker">${r.k+1}</span><b>${stg.name} クリア！</b></div>
     <div class="res-stars">${stars}</div>
-    <p class="res-num">1かいで せいかい <b>${r.first}</b> / ${r.base}もん</p>
+    <p class="res-num">${r.hy?`はやわざ ★ <b>${r.fast}</b>　`:''}1かいで せいかい <b>${r.first}</b> / ${r.base}もん</p>
+    ${r.stamp?`<div class="res-stamp">${stampHTML(r.stamp,S.stamps.length-1)}<span>はんこ ゲット！</span></div>`:''}
     ${r.isBest&&r.prev!=null?'<div class="best-badge">さいこう きろく！</div>':''}
     ${rewardHTML()}
     ${askNext(opts)}
   </section>`;
   bindNext(opts);
   celebrateClear();
-  if(r.isBest&&r.prev!=null)later(()=>sfx('stamp'),900);
+  if((r.isBest&&r.prev!=null)||r.stamp)later(()=>sfx('stamp'),900);
   say('さいごまで できたね！ つぎは どうしたい？');
   runReward();
 }
 function ckHomeHTML(){
-  return `<h2 class="play-h">とけいで あそぶ</h2><div class="csteps">${CSTAGES.map((s,i)=>{
+  const hy=!!S.settings.ckfast;
+  return `<h2 class="play-h">とけいで あそぶ</h2><div class="e-range"><span>あそびかた</span><div class="seg" id="ckSeg"><button data-f="0" aria-pressed="${!hy}">ふつう</button><button data-f="1" aria-pressed="${hy}">はやわざ（ぱっと よんで ★）</button></div></div><div class="csteps">${CSTAGES.map((s,i)=>{
     const r=S.clock['c'+(i+1)],base=(r&&r.base)||10;
     const b=r&&r.n?(r.best>=base?'<span class="ckb-best full">★ ぜんぶ 1かいで せいかい</span>':`<span class="ckb-best">さいこう ${r.best||0} / ${base}</span>`):'<span class="ckb-best none">まだ</span>';
     return `<button class="ckb" data-ckgo="${i}"><span class="sticker" aria-hidden="true">${i+1}</span>${miniCk(s.icon,s.noShort)}<span class="ckb-name">${s.name}</span><span class="ckb-sub">${s.sub}</span>${b}</button>`;}).join('')}</div>`;
@@ -2794,7 +2816,7 @@ function t3Fact(x,o,y){const key=x+(o==='+'?'+':'-')+y;return (o==='+'?ADD:SUB).
 function t3Str(q){return `${q.a} ${t3O(q.o0)} ${q.b} ${t3O(q.o1)} ${q.c}`;}
 function t3Help(q){return `<div class="helpers"><div class="helper">${q.a} ${t3O(q.o0)} ${q.b} = ${q.r1}</div><div class="helper">${q.r1} ${t3O(q.o1)} ${q.c} = ${q.r2}</div></div>`;}
 const T3EX={0:{add:'3 + 2 + 4',sub:`9 ${MINUS} 3 ${MINUS} 2`,mix:`8 ${MINUS} 3 + 2`},1:{add:'9 + 4 + 3',sub:`13 ${MINUS} 5 ${MINUS} 2`,mix:`8 + 5 ${MINUS} 6`}};
-const T3MODE={step:'じゅんばんに',once:'いっきに'};
+const T3MODE={step:'じゅんばんに',once:'いっきに',fast:'はやわざ'};
 function t3HomeHTML(){
   return `<h2 class="play-h">3つの かずで あそぶ</h2>
   <div class="t3home">
@@ -2804,7 +2826,7 @@ function t3HomeHTML(){
 }
 function t3menu(carry){
   carry=+carry;
-  const cell=(mode,op)=>`<button class="choice" data-mode="${mode}" data-op="${op}"><span class="c-ex">${T3EX[carry][op]}</span><span class="c-m">${mode==='step'?'2つずつ じゅんばんに':'こたえを いっきに'}</span></button>`;
+  const cell=(mode,op)=>`<button class="choice" data-mode="${mode}" data-op="${op}"><span class="c-ex">${T3EX[carry][op]}</span><span class="c-m">${mode==='step'?'2つずつ じゅんばんに':mode==='fast'?'ぱっと こたえて ★':'こたえを いっきに'}</span></button>`;
   app.innerHTML=`<section class="menu">
     ${tag('3',carry?'くりあがり あり':'くりあがり なし','3つの かず')}
     <p class="menu-lead">まえから じゅんばんに けいさん するよ。</p>
@@ -2812,6 +2834,7 @@ function t3menu(carry){
       <span></span><span class="col-h">たしざん</span><span class="col-h">ひきざん</span><span class="col-h">まぜまぜ</span>
       <span class="row-h">① じゅんばんに<br>（2つずつ）</span>${cell('step','add')}${cell('step','sub')}${cell('step','mix')}
       <span class="row-h">② いっきに</span>${cell('once','add')}${cell('once','sub')}${cell('once','mix')}
+      <span class="row-h">③ はやわざ<br>（いっきに）</span>${cell('fast','add')}${cell('fast','sub')}${cell('fast','mix')}
     </div>
   </section>`;
   app.querySelectorAll('.choice').forEach(b=>b.addEventListener('click',()=>go('t3play',{carry,op:b.dataset.op,mode:b.dataset.mode})));
@@ -2834,8 +2857,9 @@ function t3play(cfg){
         explain:()=>t3Help(q)});
     }
   });
-  flash({tag:tag('3',cfg.carry?'くりあがり あり':'くりあがり なし','3つの かず・'+T3MODE[cfg.mode]+'・'+KIND[cfg.op]),problems,hint:!!cfg.carry&&step,
-    onEnd:r=>go('result',{...r,from:'t3',cfg})});
+  const hy=cfg.mode==='fast';
+  flash({tag:tag('3',cfg.carry?'くりあがり あり':'くりあがり なし','3つの かず・'+T3MODE[cfg.mode]+'・'+KIND[cfg.op]),problems,hint:!!cfg.carry&&step,goalX:2,
+    onEnd:r=>{const stp=hy?pushStamp('t3',r.fast):null;go('result',{...r,from:'t3',cfg,hy,stamp:stp});}});
 }
 
 
@@ -2873,12 +2897,16 @@ function ik(){
       <button class="choice" data-k="wa" data-np="1"><span class="c-ex">8は 2と □</span><span class="c-lb">わけると いくつ</span><span class="c-m">えなし</span></button>
       <button class="choice" data-k="mix" data-np="1"><span class="c-ex">まぜまぜ</span><span class="c-lb">どちらも でるよ</span><span class="c-m">えなし</span></button>
     </div>
+    <p class="menu-lead aid-lead">はやわざ えつき（ぱっと こたえて ★）</p>
+    <div class="choice-row">${['to','wa','mix'].map(k=>`<button class="choice" data-k="${k}" data-hy="1">${sweet('a')}<span class="c-ex">${IK_KIND[k]}</span><span class="c-m">はやわざ えつき</span></button>`).join('')}</div>
+    <p class="menu-lead aid-lead">はやわざ（しきだけ）</p>
+    <div class="choice-row">${['to','wa','mix'].map(k=>`<button class="choice" data-k="${k}" data-hy="1" data-np="1"><span class="c-ex">${IK_KIND[k]}</span><span class="c-m">はやわざ</span></button>`).join('')}</div>
   </section>`;
   app.querySelectorAll('#ikSeg button').forEach(b=>b.addEventListener('click',()=>{S.settings.ikmax=+b.dataset.v;save();sfx('tap',0);app.querySelectorAll('#ikSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));}));
-  app.querySelectorAll('.choice').forEach(b=>b.addEventListener('click',()=>go('ikplay',b.dataset.np?{kind:b.dataset.k,np:true}:b.dataset.k)));
+  app.querySelectorAll('.choice').forEach(b=>b.addEventListener('click',()=>go('ikplay',{kind:b.dataset.k,np:!!b.dataset.np,hy:!!b.dataset.hy})));
 }
 function ikplay(arg){
-  const np=!!(arg&&typeof arg==='object'&&arg.np),kind=np?arg.kind:arg;
+  const o=arg&&typeof arg==='object'?arg:{kind:arg},np=!!o.np,kind=o.kind,hy=!!o.hy;
   startSession();
   const mx=ikMax(),pool=IK.filter(f=>!mx||f.ans<=mx);
   let list=[];while(list.length<10){let blk=shuffle(pool);if(list.length&&blk[0]===list[list.length-1])blk=blk.slice(1).concat(blk[0]);list=list.concat(blk);}list=list.slice(0,10);
@@ -2886,7 +2914,8 @@ function ikplay(arg){
     return {ans:f.ans,tokens:[],voice:np?(form==='to'?`${f.a}と いくつで ${f.n}？`:`${f.n}は ${f.a}と いくつ？`):(form==='to'?`${f.a}こと なんこで ${f.n}こ？`:`${f.n}こは ${f.a}こと なんこ？`),prompt:np?'':form==='to'?`${f.a}こと なんこで ${f.n}こ？`:`${f.n}こは ${f.a}こと なんこ？`,
       visual:np?null:()=>ikVis(f,false),eqHTML:()=>ikEq(f,form),
       explain:()=>ikVis(f,true)+`<div class="helpers"><div class="helper">${form==='to'?`${f.a} と ${f.ans} で ${f.n}`:`${f.n} は ${f.a} と ${f.ans}`}</div></div>`};});
-  flash({tag:tag('2','いくつと いくつ',IK_KIND[kind]+(np?'・えなし':'')+ikRangeTag()),problems,hint:false,onEnd:r=>go('result',{...r,from:'ik',kind,np})});
+  flash({tag:tag('2','いくつと いくつ',IK_KIND[kind]+(hy?(np?'・はやわざ':'・はやわざ えつき'):np?'・えなし':'')+ikRangeTag()),problems,hint:false,onEnd:r=>{
+    const stp=hy?pushStamp('ik',r.fast):null;go('result',{...r,from:'ik',kind,np,hy,stamp:stp});}});
 }
 
 /* ---------- records ---------- */
@@ -3447,7 +3476,7 @@ function koboPanelHTML(){
   return `<div class="panel kobo-panel"><h2>おかしの こうぼう <small>つくった ${Object.keys(K.made).length} / ${ALL_KOBO.length}</small></h2>${rows}<button class="link-btn" data-go="kobo">こうぼうへ いく</button></div>`;
 }
 
-const SCREENS={kobo,ik,ikplay,home,zukan,s1,s2,s3,s4,guided,gresult,sokko,keisoku,kresult,result,rec,ckplay,cresult,emenu,eplay,t3menu,t3play};
+const SCREENS={kobo,s1m,ik,ikplay,home,zukan,s1,s2,s3,s4,guided,gresult,sokko,keisoku,kresult,result,rec,ckplay,cresult,emenu,eplay,t3menu,t3play};
 load();
 function start(){renderTop();go('home');connectRemote();}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(start);else start();

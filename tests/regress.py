@@ -8,7 +8,7 @@ with sync_playwright() as p:
     pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto((D.parent/'index.html').as_uri(),wait_until='domcontentloaded');pg.wait_for_timeout(600)
     # 1 10を つくろう
-    pg.click('[data-go="s1"]');pg.wait_for_timeout(400)
+    pg.evaluate("window.__okashi.ck.go('s1')");pg.wait_for_timeout(400)
     for _ in range(14):
         if pg.locator('.result').count():break
         n=int(pg.locator('#feq .n').first.inner_text());pg.keyboard.type(str(10-n));pg.wait_for_timeout(1200)
