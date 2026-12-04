@@ -18,16 +18,16 @@ console.log('s1 result:',await solve(async()=>{const n=await nums();return 10-n[
 // 1 えつき
 await go('s1',{m:'fpic'});await pg.waitForTimeout(300);console.log('s1 fpic 絵あり:',await pg.locator('.f-visual').count()===1);
 // 2 いくつと いくつ はやわざ えつき
-await go('ik');await pg.click('.choice[data-k="to"][data-hy]:not([data-np])');await pg.waitForTimeout(300);
+await go('ik');await pg.click('.choice[data-m="fpic"][data-c="to"]');await pg.waitForTimeout(300);
 console.log('ik hy pic 絵あり:',await pg.locator('.ik-vis').count()===1,'tag:',await pg.locator('.tag .tg-sub').first().innerText());
 console.log('ik result:',await solve(async()=>{const n=await nums();return n[1]-n[0];}),'はんこ:',await pg.locator('.res-stamp').count());
 // 3 3つの かず はやわざ
-await go('t3menu',0);await pg.click('.choice[data-mode="fast"][data-op="add"]');await pg.waitForTimeout(300);
+await go('t3menu',0);await pg.click('.choice[data-m="fnum"][data-c="add"]');await pg.waitForTimeout(300);
 console.log('t3 result:',await solve(async()=>{const t=(await pg.locator('#feq').innerText()).replace(/\s/g,'');const m=t.match(/^(\d+)([+−\-])(\d+)([+−\-])(\d+)/);const ap=(x,o,y)=>o==='+'?x+y:x-y;return ap(ap(+m[1],m[2],+m[3]),m[4],+m[5]);}),'はんこ:',await pg.locator('.res-stamp').count());
 // 4 とけい はやわざ：レッスンなしで はじまる
-await pg.evaluate("window.__okashi.S.settings.ckfast=true");await go('home');await pg.waitForTimeout(300);
+await pg.evaluate("window.__okashi.S.settings.ckfast=true");await go('ckmenu');await pg.waitForTimeout(300);
 console.log('ckSeg はやわざ選択:',await pg.locator('#ckSeg button[data-f="1"][aria-pressed="true"]').count());
-await pg.click('[data-ckgo="0"]');await pg.waitForTimeout(500);
+await go('ckmenu');await pg.click('[data-ckgo="0"]');await pg.waitForTimeout(500);
 const ph=await pg.evaluate("window.__okashi.ck.CKDBG.get().phase");
 console.log('とけい はやわざ phase:',ph,'tag:',await pg.locator('.tag .tg-sub').first().innerText());
 console.log('はんこ ふえた:',(await pg.evaluate('window.__okashi.S.stamps.length'))-st0,'種類:',JSON.stringify((await pg.evaluate('window.__okashi.S.stamps')).slice(-3).map(x=>x.op)));

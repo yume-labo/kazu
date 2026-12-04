@@ -8,7 +8,7 @@ await pg.addInitScript("window.__said=[];addEventListener('DOMContentLoaded',()=
 await pg.goto('file://'+path.resolve(__dirname,'..','index.html'));await pg.waitForTimeout(400);
 await pg.evaluate("window.__okashi.ck.go('ik')");await pg.waitForTimeout(200);
 await pg.click('#ikSeg button[data-v="1"]');
-await pg.click('.choice[data-k="to"]:not([data-np])');await pg.waitForTimeout(300);
+await pg.click('.choice[data-m="pic"][data-c="to"]');await pg.waitForTimeout(300);
 const before=await pg.locator('.ik-b').count(),lid0=await pg.locator('.ik-vis.cover').count();
 await pg.waitForTimeout(2100);
 console.log('ふた前 かくれ分表示',before,'cover前',lid0,'cover後',await pg.locator('.ik-vis.cover').count());
