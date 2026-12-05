@@ -1,0 +1,20 @@
+// アカウント保存（db）の つなぎかた：からっぽの まど では アカウントの きろくを つかう／うわがき しない
+const {chromium}=require('playwright');
+const path=require('path');
+const mock=(remote)=>`(()=>{const store={doc:${JSON.stringify(remote)}};window.__store=store;
+  const ref={get:async()=>({exists:!!store.doc,data:()=>store.doc}),set:async d=>{store.doc=JSON.parse(JSON.stringify(d));store.sets=(store.sets||0)+1;}};
+  window.claude={use:async n=>n==='db'?{doc:()=>ref}:n==='user'?{id:async()=>'u1'}:null};})()`;
+(async()=>{const br=await chromium.launch();
+const run=async(remote,local)=>{const ctx=await br.newContext({viewport:{width:1280,height:900}});const pg=await ctx.newPage();
+  await pg.route('**/fonts.g*/**',r=>r.abort());await pg.addInitScript(mock(remote));
+  if(local)await pg.addInitScript(`localStorage.setItem('okashibako-10-v1',${JSON.stringify(JSON.stringify(local))})`);
+  await pg.goto('file://'+path.resolve(__dirname,'..','index.html'));await pg.waitForTimeout(1500);
+  const r={total:await pg.evaluate('window.__okashi.S.shop.total'),remote:await pg.evaluate('window.__store.doc&&window.__store.doc.shop.total'),sets:await pg.evaluate('window.__store.sets||0')};
+  await pg.click('#parentBtn');await pg.waitForTimeout(200);r.note=(await pg.locator('.save-note').first().innerText()).replace(/.*いま：/,'');
+  await ctx.close();return r;};
+const R={shop:{total:717,unlocked:12,specials:[],boxes:[],current:'macaron'},updatedAt:1000,facts:{},stamps:[]};
+console.log('からっぽの まど（ローカルなし）:',JSON.stringify(await run(R,null)));
+console.log('ローカルが あたらしいが すくない:',JSON.stringify(await run(R,{shop:{total:5},updatedAt:99999})));
+console.log('ローカルが おおい:',JSON.stringify(await run(R,{shop:{total:800},updatedAt:10})));
+console.log('アカウントに なにもない:',JSON.stringify(await run(null,{shop:{total:30},updatedAt:10})));
+await br.close();})();

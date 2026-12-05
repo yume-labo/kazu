@@ -1045,7 +1045,7 @@ function snapshot(){return JSON.parse(JSON.stringify({v:2,facts:S.facts,stamps:S
 function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}applyData(d||{});}
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(snapshot()));}catch(e){}}
 function save(){S.updatedAt=Date.now();saveLocal();queueRemote();}
-const REMOTE={ref:null,busy:false,dirty:false,timer:0};
+const REMOTE={ref:null,busy:false,dirty:false,timer:0,status:'アカウントに つないで います…'};
 function queueRemote(){if(!REMOTE.ref)return;REMOTE.dirty=true;clearTimeout(REMOTE.timer);REMOTE.timer=setTimeout(flushRemote,1500);}
 async function flushRemote(){
   if(!REMOTE.ref||REMOTE.busy||!REMOTE.dirty)return;
@@ -1055,22 +1055,32 @@ async function flushRemote(){
   REMOTE.busy=false;
   if(REMOTE.dirty&&REMOTE.ref)REMOTE.timer=setTimeout(flushRemote,3000);
 }
+// しんちょく（おかしの かず）が おおい ほうを いかす。あたらしい ばしょ（アプリの まど など）で からっぽの きろくが
+// アカウントの きろくを うわがき しない ように。おなじ なら あたらしい ほう。
+const progressOf=d=>{const sh=d&&d.shop;return sh?(+sh.total||0):0;};
 async function connectRemote(){
+  if(REMOTE.ref||REMOTE.connecting)return;REMOTE.connecting=true;
   try{
-    if(!window.claude||typeof window.claude.use!=='function')return;
+    if(!window.claude||typeof window.claude.use!=='function'){REMOTE.status='この ばしょでは アカウントに ほぞん できません';return;}
     const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
-    if(!db||!user)return;
-    const id=await user.id();if(!id)return;
+    if(!db||!user){REMOTE.status='アカウントの ほぞんが つかえません（'+(db?'':'db ')+(user?'':'user')+'）';return;}
+    const id=await user.id();if(!id){REMOTE.status='アカウントが わかりません（サインインを たしかめて ください）';return;}
     const ref=db.doc('data/users/'+id+'/save');
     const snap=await Promise.race([ref.get(),new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout'}),10000))]);
-    REMOTE.ref=ref;
     const d=snap&&snap.exists?snap.data():null;
-    if(d&&(+d.updatedAt||0)>(S.updatedAt||0)){
-      applyData(d);saveLocal();
-      if(['home','rec','s2','s3','s4','zukan'].includes(lastScreen)&&$('#modal').hidden)go(lastScreen);
-    }else if(!d||(S.updatedAt||0)>(+d.updatedAt||0)){REMOTE.dirty=true;flushRemote();}
-  }catch(e){}
+    const rp=progressOf(d),lp=progressOf(S);
+    if(d&&(rp>lp||(rp===lp&&(+d.updatedAt||0)>(S.updatedAt||0)))){
+      applyData(d);saveLocal();REMOTE.ref=ref;
+      if(lastScreen&&!/play|guided|sokko|keisoku|^s1$/.test(lastScreen)&&$('#modal').hidden)go(lastScreen,lastArg);
+    }else{
+      REMOTE.ref=ref;
+      if(!d||lp>rp||(S.updatedAt||0)>(+d.updatedAt||0)){REMOTE.dirty=true;flushRemote();}
+    }
+    REMOTE.status='アカウントと つながって います（おかし '+progressOf(S)+'こ）';
+  }catch(e){REMOTE.status='アカウントに つながりません（'+((e&&e.code)||e)+'）';}
+  finally{REMOTE.connecting=false;if(!REMOTE.ref&&(REMOTE.tries=(REMOTE.tries||0)+1)<6)setTimeout(connectRemote,8000);}
 }
+window.addEventListener('focus',()=>{if(!REMOTE.ref){REMOTE.tries=0;connectRemote();}});
 
 /* ---------- facts + shop ---------- */
 const fill=(n,t)=>Array(Math.max(0,n)).fill(t);
@@ -3031,7 +3041,7 @@ function openParent(){
     <label class="tog"><input type="checkbox" id="optSound" ${S.settings.sound?'checked':''}> 効果音と読み上げ</label>
     <label class="tog"><input type="checkbox" id="optVoice" ${S.settings.voice?'checked':''}> 読み上げ（さくらんぼの説明・結果）</label>
     <h3>セーブデータ</h3>
-    <p class="save-note">${window.claude&&typeof window.claude.use==='function'?'このPCのブラウザに保存し、Claudeアカウントにも控えを置いています（ほかの人には見えません）。':'この端末のブラウザだけに保存しています（ほかの人や、ほかの端末からは見えません）。'}</p>
+    <p class="save-note">${window.claude&&typeof window.claude.use==='function'?'このPCのブラウザに保存し、Claudeアカウントにも控えを置いています（ほかの人には見えません）。いま：'+esc(REMOTE.status):'この端末のブラウザだけに保存しています（ほかの人や、ほかの端末からは見えません）。'}</p>
     <h3>記録のひきつぎ</h3>
     <p class="save-note">別の端末・別のページへ記録を移すときに使います。「書き出す」で出た文字をコピーし、移したい先の「おうちの方へ」で貼りつけて「読みこむ」を押してください。</p>
     <div class="xfer">
