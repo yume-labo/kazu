@@ -728,12 +728,14 @@ body.kobo{--bg:#FFF4E2;--edge:#F0DCC2;background-image:linear-gradient(45deg,rgb
 .snav.res{width:min(640px,100%);margin-top:18px}
 .snav-b{border:0;background:var(--paper);border-radius:999px;padding:9px 18px;font-weight:900;font-size:15px;color:var(--ink);box-shadow:0 3px 0 var(--edge)}
 .snav-b:hover{transform:translateY(-2px)}.snav-b.this{background:#FFF4F6;color:var(--accent)}
+.top{position:relative;justify-content:flex-start}.top .top-actions{margin-left:auto}.back-chip{font-size:15px}.back-chip[hidden]{display:none}
 </style>
 </head>
 <body>
 <div class="awning" aria-hidden="true"></div>
 <header class="top">
   <button class="brand" id="homeBtn" aria-label="はじめに もどる"><span class="ico-box" aria-hidden="true"></span><b>10こいり おかしばこ</b></button>
+  <button class="chip back-chip" id="backBtn" hidden>◀ もどる</button>
   <div class="top-actions">
     <button class="chip" id="soundBtn" aria-pressed="true">おと あり</button>
     <button class="chip" id="parentBtn">おうちの ひと</button>
@@ -1457,7 +1459,8 @@ const ICON_CHERRY='<svg class="c-ico" viewBox="0 0 44 30" aria-hidden="true"><pa
 const KIND={add:'たしざん',sub:'ひきざん',mix:'まぜまぜ'};
 
 /* ---------- router ---------- */
-function go(name,arg){lastScreen=name;document.body.dataset.screen=name;if(['s1','guided','sokko','keisoku','ckplay'].includes(name)){FX.parts.length=0;document.querySelectorAll('.popper').forEach(e=>e.remove());}document.querySelectorAll('.flyer').forEach(e=>e.remove());hush();K=null;clearTimers();window.scrollTo(0,0);SCREENS[name](arg);addSeriesNav(name,arg);applyKoboTheme();try{window.focus();}catch(e){}}
+let lastArg=null;
+function go(name,arg){lastScreen=name;lastArg=arg;document.body.dataset.screen=name;if(['s1','guided','sokko','keisoku','ckplay'].includes(name)){FX.parts.length=0;document.querySelectorAll('.popper').forEach(e=>e.remove());}document.querySelectorAll('.flyer').forEach(e=>e.remove());hush();K=null;clearTimers();window.scrollTo(0,0);SCREENS[name](arg);addSeriesNav(name,arg);{const bb=$('#backBtn');if(bb)bb.hidden=!parentOf(name,arg);}applyKoboTheme();try{window.focus();}catch(e){}}
 
 /* ---------- home ---------- */
 function step(to,no,name,sub,band){
@@ -3074,6 +3077,7 @@ function renderTop(){const b=$('#soundBtn');b.setAttribute('aria-pressed',String
 $('#soundBtn').addEventListener('click',()=>{S.settings.sound=!S.settings.sound;save();renderTop();if(!S.settings.sound)hush();else sfx('ok');});
 $('#parentBtn').addEventListener('click',openParent);
 $('#homeBtn').addEventListener('click',()=>go('home'));
+$('#backBtn').addEventListener('click',()=>{const p=parentOf(lastScreen,lastArg);if(!p)return;sfx('tap',0);if(p==='t3menu'&&lastArg&&lastArg.cfg)go(p,lastArg.cfg.carry);else if(p==='t3menu'&&lastArg&&lastArg.carry!=null)go(p,lastArg.carry);else go(p);});
 
 /* =====================================================================
    おかしの こうぼう（図鑑コンプリート後）  仕様: docs/kobo.md
@@ -3462,6 +3466,14 @@ function koboPanelHTML(){
   return `<div class="panel kobo-panel"><h2>おかしの こうぼう <small>つくった ${Object.keys(K.made).length} / ${ALL_KOBO.length}</small></h2>${rows}<button class="link-btn" data-go="kobo">こうぼうへ いく</button></div>`;
 }
 
+// もどる：その ページの ひとつ うえへ（あそぶ がめん→メニュー、メニュー→ホーム）
+function parentOf(name,arg){
+  const P={s1:'s1m',ikplay:'ik',guided:'s2',sokko:'s2',keisoku:'s2',eplay:'emenu',t3play:'t3menu',ckplay:'ckmenu',
+    s1m:'home',ik:'home',s2:'home',emenu:'home',t3menu:'home',ckmenu:'home',kobo:'home',zukan:'home',rec:'home',s3:'home',s4:'home',
+    gresult:'s2',kresult:'s2',cresult:'ckmenu'};
+  if(name==='result')return ({s1:'s1m',ik:'ik',t3:'t3menu',e:'emenu',s3:'s2'})[arg&&arg.from]||'home';
+  return P[name]||null;
+}
 // まえ・つぎの シリーズへ（メニューの うえ と けっか の した）
 const SERIES=[{go:'s1m',name:'10を つくろう'},{go:'ik',name:'いくつと いくつ'},{go:'s2',name:'さくらんぼ'},{go:'emenu',name:'やさしい けいさん'},{go:'t3menu',name:'3つの かず'},{go:'ckmenu',name:'とけい'}];
 function addSeriesNav(name,arg){
