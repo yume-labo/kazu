@@ -2,7 +2,8 @@
 const {chromium}=require('playwright');
 const path=require('path');
 const mock=(remote)=>`(()=>{const store={doc:${JSON.stringify(remote)}};window.__store=store;
-  const ref={get:async()=>({exists:!!store.doc,data:()=>store.doc}),set:async d=>{store.doc=JSON.parse(JSON.stringify(d));store.sets=(store.sets||0)+1;}};
+  const deep=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(deep);Object.freeze(o);}return o;};
+  const ref={get:async()=>({exists:!!store.doc,data:()=>deep(JSON.parse(JSON.stringify(store.doc)))}),set:async d=>{store.doc=JSON.parse(JSON.stringify(d));store.sets=(store.sets||0)+1;}};
   window.claude={use:async n=>n==='db'?{doc:()=>ref}:n==='user'?{id:async()=>'u1'}:null};})()`;
 (async()=>{const br=await chromium.launch();
 const run=async(remote,local)=>{const ctx=await br.newContext({viewport:{width:1280,height:900}});const pg=await ctx.newPage();
@@ -12,7 +13,7 @@ const run=async(remote,local)=>{const ctx=await br.newContext({viewport:{width:1
   const r={total:await pg.evaluate('window.__okashi.S.shop.total'),remote:await pg.evaluate('window.__store.doc&&window.__store.doc.shop.total'),sets:await pg.evaluate('window.__store.sets||0')};
   await pg.click('#parentBtn');await pg.waitForTimeout(200);r.note=(await pg.locator('.save-note').first().innerText()).replace(/.*いま：/,'');
   await ctx.close();return r;};
-const R={shop:{total:717,unlocked:12,specials:[],boxes:[],current:'macaron'},updatedAt:1000,facts:{},stamps:[]};
+const R={shop:{total:717,unlocked:12,specials:[],boxes:[],current:'macaron'},updatedAt:1000,facts:{'3+9':{n:1,ok:1,fast:0,streak:0}},stamps:[],kobo:{fossil:{done:[],got:[],ctr:0},inv:{},made:{},opened:false,seen:{},targets:[],tools:[],tt:{}}};
 console.log('からっぽの まど（ローカルなし）:',JSON.stringify(await run(R,null)));
 console.log('ローカルが あたらしいが すくない:',JSON.stringify(await run(R,{shop:{total:5},updatedAt:99999})));
 console.log('ローカルが おおい:',JSON.stringify(await run(R,{shop:{total:800},updatedAt:10})));

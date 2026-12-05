@@ -1067,7 +1067,8 @@ async function connectRemote(){
     const id=await user.id();if(!id){REMOTE.status='アカウントが わかりません（サインインを たしかめて ください）';return;}
     const ref=db.doc('data/users/'+id+'/save');
     const snap=await Promise.race([ref.get(),new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout'}),10000))]);
-    const d=snap&&snap.exists?snap.data():null;
+    // とどいた データは こおって いる（かきかえ できない）ので、まるごと コピーして から つかう
+    const d=snap&&snap.exists?JSON.parse(JSON.stringify(snap.data())):null;
     const rp=progressOf(d),lp=progressOf(S);
     if(d&&(rp>lp||(rp===lp&&(+d.updatedAt||0)>(S.updatedAt||0)))){
       applyData(d);saveLocal();REMOTE.ref=ref;
