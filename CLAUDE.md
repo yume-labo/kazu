@@ -61,3 +61,4 @@
 - いくつといくつの支援（2026/12/02）：①こたえの かず しぼりこみ（`S.settings.ikmax`＝1/2/3/0=ぜんぶ、メニューの `#ikSeg`）②絵は最初に全部見せ→1.8秒後に「ふた1つ」でかくす（`ikVis`、`.ik-vis.cover`。？の数＝答えにならない）③問題文の読み上げ（`p.voice` を `flash()` が `say`）。テスト `node tests/test_ik_aid.js`。
 - 自動セーブ（2026/12/02）：アーティファクト KRFq は `capabilities: {db:{}, user:{}}` で公開。起動時に `connectRemote()` が `data/users/<id>/save` を読み、ローカルより新しければ反映、こちらが新しければ送る。**KRFq の URL を更新し続ければ、版を上げても記録は消えない**（db はアーティファクトごとに1つ。削除するまで残る）。`url` を付けずに公開すると別アーティファクトになるので注意。
 - はやわざを全シリーズに（2026/12/03）：10をつくろうはメニュー `s1m`（えで／はやわざ えつき／はやわざ、`HY`）、いくつといくつはメニューに はやわざ2段（`hy`）、3つのかずは ③はやわざ（`mode:'fast'`、基準秒は `goalX:2`）、とけいはホームの `#ckSeg`（`S.settings.ckfast`、1問 goal×3秒以内・1回で正解で★、レッスン省略）。はんこは `pushStamp(op)`、op＝ten/ik/t3/ck（色 `ST_COL`）。テスト `node tests/test_hayawaza.js`。
+- まえ・つぎの シリーズボタン（2026/12/05）：`SERIES`（s1m→ik→s2→emenu→t3menu→ckmenu の順）。`go()` のあとに `addSeriesNav(name,arg)` が、メニューでは見出しの下に「◀まえ／つぎ▶」、結果画面では下に「◀まえ／○○の メニュー／つぎ▶」を足す（`.snav`）。
