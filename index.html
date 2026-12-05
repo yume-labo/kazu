@@ -742,6 +742,7 @@ body.kobo{--bg:#FFF4E2;--edge:#F0DCC2;background-image:linear-gradient(45deg,rgb
 .ik-sub{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-family:var(--f-num);font-weight:700;font-size:14px;line-height:1.2;color:#fff;background:#3E8FD6;border-radius:999px;padding:0 7px;opacity:0;transition:opacity .2s}
 .ik-sub.on{opacity:1;animation:pop .35s cubic-bezier(.3,1.6,.5,1) both}
 .ik-row.live{padding-bottom:16px}
+.app-chip{background:#FFF7E0;border-color:#F1DDA9;color:#8A6A12}.app-chip[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -750,6 +751,7 @@ body.kobo{--bg:#FFF4E2;--edge:#F0DCC2;background-image:linear-gradient(45deg,rgb
   <button class="brand" id="homeBtn" aria-label="はじめに もどる"><span class="ico-box" aria-hidden="true"></span><b>10こいり おかしばこ</b></button>
   <button class="chip back-chip" id="backBtn" hidden>◀ もどる</button>
   <div class="top-actions">
+    <button class="chip app-chip" id="appBtn" hidden>アプリに する</button>
     <button class="chip" id="soundBtn" aria-pressed="true">おと あり</button>
     <button class="chip" id="parentBtn">おうちの ひと</button>
   </div>
@@ -3523,7 +3525,22 @@ function addSeriesNav(name,arg){
 }
 const SCREENS={kobo,s1m,ckmenu,ik,ikplay,home,zukan,s1,s2,s3,s4,guided,gresult,sokko,keisoku,kresult,result,rec,ckplay,cresult,emenu,eplay,t3menu,t3play};
 load();
-function start(){renderTop();go('home');connectRemote();}
+// Claude デスクトップアプリで「アプリとして インストール」（べつの ウィンドウで ひらける）
+async function offerApp(){
+  try{
+    if(!window.claude||typeof window.claude.use!=='function')return;
+    const d=await window.claude.use('desktop');const ins=d&&d.install;if(!ins)return;
+    const b=$('#appBtn');
+    const show=st=>{
+      if(st==='cancelled'||st==='opened')return;
+      const open=st==='installed'&&ins.open;
+      if(open||st==='available'){b.hidden=false;b.textContent=open?'アプリで ひらく':'アプリに する';b.onclick=()=>ins[open?'open':'request']().then(show,()=>{});}
+      else b.hidden=true;
+    };
+    show(await ins.state());
+  }catch(e){}
+}
+function start(){renderTop();go('home');connectRemote();offerApp();}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(start);else start();
 window.__okashi={S,addSweet,koboIntro,giveItem,canMake,RECIPES,SWEETS,ck:{CSTAGES,CKDBG,go}};
 })();
